@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../app_info.dart';
 
@@ -141,4 +143,76 @@ class UpdateService {
     }
     return 0;
   }
+
+  /// True when the release actually ships an APK to download.
+  static bool hasApk(UpdateInfo update) =>
+      Uri.tryParse(update.downloadUrl)?.path.toLowerCase().endsWith('.apk') ??
+      false;
+
+  /// Downloads the release APK into the cache directory.
+  ///
+  /// [onProgress] receives 0..1 while the bytes arrive. The file is deleted
+  /// by the caller once the system installer has taken it.
+  static Future<File> downloadApk(
+    UpdateInfo update, {
+    void Function(double progress)? onProgress,
+  }) async {
+    final directory = await getTemporaryDirectory();
+    final file = File('${directory.path}/notflix-update.apk');
+    if (await file.exists()) await file.delete();
+
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse(update.downloadUrl));
+      request.headers.set('User-Agent', 'Notflix-Drive');
+      final response = await request.close();
+      if (response.statusCode != 200) {
+        throw const UpdateException('ההורדה נכשלה. נסה שוב.');
+      }
+      final total = response.contentLength;
+      var received = 0;
+      final sink = file.openWrite();
+      try {
+        await for (final chunk in response) {
+          sink.add(chunk);
+          received += chunk.length;
+          if (total > 0) {
+            onProgress?.call((received / total).clamp(0.0, 1.0));
+          }
+        }
+      } finally {
+        await sink.close();
+      }
+      if (total <= 0) onProgress?.call(1);
+      return file;
+    } finally {
+      client.close();
+    }
+  }
+
+  /// Hands the APK to the system installer.
+  ///
+  /// Android always asks the user to confirm an install of a sideloaded app
+  /// (unless the app is a device owner), so this opens that one dialog.
+  static Future<void> installApk(File apk) async {
+    final result = await OpenFilex.open(
+      apk.path,
+      type: 'application/vnd.android.package-archive',
+    );
+    if (result.type != ResultType.done) {
+      throw UpdateException(
+        result.message.isEmpty ? 'לא הצלחתי לפתוח את המתקין.' : result.message,
+      );
+    }
+  }
+}
+
+/// A failure the update dialog can show as-is.
+class UpdateException implements Exception {
+  const UpdateException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

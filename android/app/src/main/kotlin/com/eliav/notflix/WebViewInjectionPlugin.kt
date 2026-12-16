@@ -1,4 +1,4 @@
-package com.example.netflixdrive
+package com.eliav.notflix
 
 import android.util.Log
 import androidx.webkit.ScriptHandler
@@ -20,7 +20,7 @@ import io.flutter.plugins.webviewflutter.WebViewFlutterAndroidExternalApi
  */
 class WebViewInjectionPlugin : FlutterPlugin, MethodCallHandler {
     private val TAG = "NotflixDrive-Injection"
-    private val CHANNEL = "com.example.netflixdrive/webview_injection"
+    private val CHANNEL = "com.eliav.notflix/webview_injection"
     
     private lateinit var channel: MethodChannel
     private lateinit var binding: FlutterPlugin.FlutterPluginBinding

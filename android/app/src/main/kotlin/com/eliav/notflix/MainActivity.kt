@@ -1,4 +1,4 @@
-package com.example.netflixdrive
+package com.eliav.notflix
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

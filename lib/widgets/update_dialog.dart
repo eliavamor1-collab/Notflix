@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../services/update_service.dart';
@@ -6,15 +8,84 @@ import '../theme/app_theme.dart';
 /// Blocking "a new version is out" dialog, in the app's red-on-black style.
 ///
 /// It cannot be dismissed: the only way forward is installing the update,
-/// which restarts the app on the new version.
-class UpdateDialog extends StatelessWidget {
+/// which restarts the app on the new version. "עדכן עכשיו" downloads the APK
+/// quietly, hands it to the system installer and deletes it afterwards.
+class UpdateDialog extends StatefulWidget {
   const UpdateDialog({super.key, required this.update, required this.onUpdate});
 
   final UpdateInfo update;
+
+  /// Fallback for releases that only link to a page instead of an APK.
   final VoidCallback onUpdate;
 
   @override
+  State<UpdateDialog> createState() => _UpdateDialogState();
+}
+
+class _UpdateDialogState extends State<UpdateDialog>
+    with WidgetsBindingObserver {
+  bool _busy = false;
+  double _progress = 0;
+  String? _error;
+  File? _downloaded;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back from the installer: the APK has served its purpose.
+    if (state == AppLifecycleState.resumed) {
+      final file = _downloaded;
+      _downloaded = null;
+      if (file != null) {
+        file.delete().ignore();
+      }
+    }
+  }
+
+  Future<void> _startUpdate() async {
+    if (_busy) return;
+    if (!UpdateService.hasApk(widget.update)) {
+      widget.onUpdate();
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _progress = 0;
+      _error = null;
+    });
+    try {
+      final file = await UpdateService.downloadApk(
+        widget.update,
+        onProgress: (value) {
+          if (mounted) setState(() => _progress = value);
+        },
+      );
+      _downloaded = file;
+      if (!mounted) return;
+      await UpdateService.installApk(file);
+    } on UpdateException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'העדכון נכשל. נסה שוב.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final update = widget.update;
     return PopScope(
       canPop: false,
       child: Dialog(
@@ -114,24 +185,58 @@ class UpdateDialog extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 18),
-                    SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: onUpdate,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.red,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                          ),
+                    if (_busy) ...<Widget>[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: _progress == 0 ? null : _progress,
+                          minHeight: 8,
+                          backgroundColor: AppColors.surfaceRaised,
+                          color: AppColors.red,
                         ),
-                        child: const Text('עדכן עכשיו'),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _progress == 0
+                            ? 'מוריד את העדכון...'
+                            : 'מוריד את העדכון... ${(_progress * 100).round()}%',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.meta.copyWith(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ] else
+                      SizedBox(
+                        height: 48,
+                        child: FilledButton(
+                          onPressed: _startUpdate,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.red,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          child: const Text('עדכן עכשיו'),
+                        ),
+                      ),
+                    if (_error != null) ...<Widget>[
+                      const SizedBox(height: 9),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFFE87C03),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 9),
                     Text(
                       'אי אפשר להמשיך לאפליקציה בלי לעדכן',

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.netflixdrive"
+    namespace = "com.eliav.notflix"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.netflixdrive"
+        applicationId = "com.eliav.notflix"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
