@@ -693,7 +693,7 @@ class _Header extends StatelessWidget {
                         horizontal: 4,
                         vertical: 10,
                       ),
-                      child: NotflixLogo(fontSize: 22, letterSpacing: 0.4),
+                      child: NotflixMark(height: 18),
                     ),
                   ),
                   const Spacer(),

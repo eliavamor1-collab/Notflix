@@ -79,6 +79,16 @@ void main() {
     expect(find.text('צור חשבון'), findsOneWidget);
   });
 
+  testWidgets('a saved account skips the sign-in screen', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'library.account.v1': 'dana@example.com',
+    });
+    await pumpGate(tester);
+
+    expect(find.text('בית'), findsOneWidget);
+    expect(find.text('המשך'), findsNothing);
+  });
+
   testWidgets('tapping the intro skips straight to sign-in', (tester) async {
     tester.view.physicalSize = const Size(720, 1600);
     tester.view.devicePixelRatio = 2;

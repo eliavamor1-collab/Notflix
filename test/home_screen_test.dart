@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notflix_drive/main.dart';
 import 'package:notflix_drive/services/library_controller.dart';
+import 'package:notflix_drive/widgets/notflix_logo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -43,7 +44,7 @@ void main() {
     await tester.pumpWidget(NotflixApp(library: library));
     await pumpApp(tester);
 
-    expect(find.text('NOTFLIX'), findsOneWidget);
+    expect(find.byType(NotflixMark), findsWidgets);
     expect(find.text('מבחר מהקטלוג'), findsOneWidget);
 
     await tester.tap(find.text('מידע נוסף'));

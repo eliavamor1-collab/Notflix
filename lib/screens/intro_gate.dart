@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -73,7 +74,7 @@ class _IntroGateState extends State<IntroGate> {
       setState(() => _intro = controller);
     } catch (_) {
       unawaited(_safelyDispose(controller));
-      if (mounted) await _openSignIn();
+      if (mounted) await _finishIntro();
     }
   }
 
@@ -94,30 +95,54 @@ class _IntroGateState extends State<IntroGate> {
     if (controller == null || _stage != _Stage.intro) return;
     final value = controller.value;
     if (value.hasError) {
-      unawaited(_openSignIn());
+      unawaited(_finishIntro());
       return;
     }
     if (!value.isInitialized || value.duration <= Duration.zero) return;
     if (value.position >= value.duration - const Duration(milliseconds: 120)) {
-      unawaited(_openSignIn());
+      unawaited(_finishIntro());
     }
   }
 
-  Future<void> _openSignIn() async {
+  /// After the ident: straight to the app for a known account, otherwise the
+  /// sign-in screen. The update check runs either way.
+  Future<void> _finishIntro() async {
     if (_stage != _Stage.intro || !mounted) return;
     final old = _intro;
     old?.removeListener(_watchIntro);
+    _syncAccountFromFirebase();
+    final signedIn = LibraryScope.of(context).accountName.isNotEmpty;
     setState(() {
-      _stage = _Stage.signIn;
+      _stage = signedIn ? _Stage.app : _Stage.signIn;
       _intro = null;
     });
     unawaited(old?.dispose());
-    unawaited(_playLoop());
+    if (!signedIn) unawaited(_playLoop());
     unawaited(_checkForUpdate());
   }
 
-  /// Blocks the app behind a forced-update dialog when Remote Config
-  /// announces a newer build. Offline (or no config) simply means no dialog.
+  /// Keeps the saved account and avatar in step with the Firebase session,
+  /// which survives restarts on its own.
+  void _syncAccountFromFirebase() {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+      final library = LibraryScope.of(context);
+      final email = user.email;
+      if (email != null && email.isNotEmpty && library.accountName != email) {
+        library.setAccountName(email);
+      }
+      final photo = user.photoURL ?? '';
+      if (photo.isNotEmpty && library.accountPhoto != photo) {
+        library.setAccountPhoto(photo);
+      }
+    } catch (_) {
+      // Firebase unavailable (tests, offline build): keep what is saved.
+    }
+  }
+
+  /// Blocks the app behind a forced-update dialog when a newer GitHub
+  /// release exists. Offline (or no releases) simply means no dialog.
   Future<void> _checkForUpdate() async {
     final update = await UpdateService.check();
     if (!mounted || update == null) return;
@@ -221,7 +246,7 @@ class _IntroGateState extends State<IntroGate> {
           _Stage.intro => _IntroStage(
             key: const ValueKey<String>('intro'),
             controller: _intro,
-            onSkip: () => unawaited(_openSignIn()),
+            onSkip: () => unawaited(_finishIntro()),
           ),
           _Stage.signIn => _SignInStage(
             key: const ValueKey<String>('signIn'),
