@@ -130,20 +130,6 @@ class _ProfileSheetState extends State<ProfileSheet> {
                         : '$favoriteCount כותרים שמורים',
                     onTap: widget.onOpenList,
                   ),
-                  _ActionTile(
-                    icon: Icons.history_toggle_off_rounded,
-                    title: 'נקה היסטוריית צפייה',
-                    subtitle: 'מסיר את הכותרים מ"המשך לצפייה"',
-                    onTap: recent.isEmpty ? null : library.clearRecent,
-                  ),
-                  _ActionTile(
-                    icon: Icons.search_off_rounded,
-                    title: 'נקה חיפושים אחרונים',
-                    subtitle: 'מסיר את החיפושים מהצעות החיפוש',
-                    onTap: library.recentSearches.isEmpty
-                        ? null
-                        : library.clearSearches,
-                  ),
                   if (widget.onClearImageCache != null)
                     _ActionTile(
                       icon: Icons.image_outlined,
@@ -203,10 +189,11 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final account = LibraryScope.of(context).accountName;
+    final library = LibraryScope.of(context);
+    final account = library.accountName;
     return Row(
       children: <Widget>[
-        const ProfileAvatar(size: 54),
+        ProfileAvatar(size: 54, photoUrl: library.accountPhoto),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -222,7 +209,7 @@ class _ProfileHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                account.isEmpty ? 'הספרייה האישית שלך' : 'מחובר כ־$account',
+                account.isEmpty ? 'הספרייה האישית שלך' : account,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.meta.copyWith(

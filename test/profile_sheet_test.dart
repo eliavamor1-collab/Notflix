@@ -79,15 +79,14 @@ void main() {
     expect(opened, 1);
   });
 
-  testWidgets('clears recent searches when there are some', (tester) async {
-    final library = await pumpSheet(tester);
-    library.addSearch('חברים');
-    await tester.pumpAndSettle();
+  testWidgets('keeps the profile focused: no duplicate housekeeping actions', (
+    tester,
+  ) async {
+    await pumpSheet(tester);
 
-    await tester.tap(find.text('נקה חיפושים אחרונים'));
-    await tester.pumpAndSettle();
-
-    expect(library.recentSearches, isEmpty);
+    // Clearing history and searches lives where those lists are shown.
+    expect(find.text('נקה היסטוריית צפייה'), findsNothing);
+    expect(find.text('נקה חיפושים אחרונים'), findsNothing);
   });
 
   testWidgets('shows the version footer', (tester) async {
@@ -101,7 +100,9 @@ void main() {
     library.setAccountName('dana@example.com');
     await tester.pumpAndSettle();
 
-    expect(find.text('מחובר כ־dana@example.com'), findsOneWidget);
+    // The email alone, without a "signed in as" prefix.
+    expect(find.text('dana@example.com'), findsOneWidget);
+    expect(find.textContaining('מחובר'), findsNothing);
   });
 
   testWidgets('lays out without overflow on a narrow phone', (tester) async {

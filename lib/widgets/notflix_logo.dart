@@ -60,13 +60,24 @@ class NotflixMark extends StatelessWidget {
 
 /// Circular glassy profile avatar, matching the Notflix header style.
 class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, this.size = 30, this.onTap});
+  const ProfileAvatar({
+    super.key,
+    this.size = 30,
+    this.onTap,
+    this.photoUrl = '',
+  });
 
   final double size;
   final VoidCallback? onTap;
 
+  /// Google account picture; the generic person icon shows when it is empty
+  /// or fails to load.
+  final String photoUrl;
+
   @override
   Widget build(BuildContext context) {
+    final hasPhoto =
+        photoUrl.isNotEmpty && (Uri.tryParse(photoUrl)?.hasScheme ?? false);
     return Semantics(
       button: onTap != null,
       label: 'פרופיל',
@@ -80,12 +91,24 @@ class ProfileAvatar extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
           ),
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.person_rounded,
-            size: size * 0.55,
-            color: Colors.white,
-          ),
+          clipBehavior: Clip.antiAlias,
+          child: hasPhoto
+              ? Image.network(
+                  photoUrl,
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) => Icon(
+                    Icons.person_rounded,
+                    size: size * 0.55,
+                    color: Colors.white,
+                  ),
+                )
+              : Icon(
+                  Icons.person_rounded,
+                  size: size * 0.55,
+                  color: Colors.white,
+                ),
         ),
       ),
     );

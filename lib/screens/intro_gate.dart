@@ -1,15 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../services/google_auth_service.dart';
 import '../services/library_controller.dart';
+import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/google_auth_button.dart';
 import '../widgets/notflix_logo.dart';
 import '../widgets/outlined_text.dart';
 import '../widgets/sign_in_form.dart';
+import '../widgets/update_dialog.dart';
 
 /// The launch sequence: the Notflix ident once, then the looping sign-in
 /// backdrop with the Google button. [child] is the app itself.
@@ -109,7 +112,44 @@ class _IntroGateState extends State<IntroGate> {
       _intro = null;
     });
     unawaited(old?.dispose());
-    await _playLoop();
+    unawaited(_playLoop());
+    unawaited(_checkForUpdate());
+  }
+
+  /// Blocks the app behind a forced-update dialog when Remote Config
+  /// announces a newer build. Offline (or no config) simply means no dialog.
+  Future<void> _checkForUpdate() async {
+    final update = await UpdateService.check();
+    if (!mounted || update == null) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withValues(alpha: 0.85),
+      builder: (dialogContext) => UpdateDialog(
+        update: update,
+        onUpdate: () => _openUpdate(dialogContext, update),
+      ),
+    );
+  }
+
+  Future<void> _openUpdate(
+    BuildContext dialogContext,
+    UpdateInfo update,
+  ) async {
+    final uri = Uri.tryParse(update.downloadUrl);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return;
+    }
+    // Installing the APK restarts the app; if it is somehow already the new
+    // version, let the user through without a restart.
+    final installed = await UpdateService.installedVersion();
+    if (!dialogContext.mounted) return;
+    if (UpdateService.compareVersions(installed, update.latestVersion) >= 0) {
+      Navigator.of(dialogContext).pop();
+    }
   }
 
   Future<void> _playLoop() async {
@@ -129,9 +169,11 @@ class _IntroGateState extends State<IntroGate> {
     }
   }
 
-  void _enterApp(String identifier) {
+  void _enterApp(String identifier, {String photoUrl = ''}) {
     if (_stage == _Stage.app) return;
-    LibraryScope.of(context).setAccountName(identifier);
+    final library = LibraryScope.of(context);
+    library.setAccountName(identifier);
+    library.setAccountPhoto(photoUrl);
     final loop = _loop;
     setState(() {
       _stage = _Stage.app;
@@ -148,10 +190,10 @@ class _IntroGateState extends State<IntroGate> {
       _googleError = null;
     });
     try {
-      final email = await GoogleAuthService.instance.signIn();
+      final account = await GoogleAuthService.instance.signIn();
       if (!mounted) return;
-      if (email != null) {
-        _enterApp(email);
+      if (account != null) {
+        _enterApp(account.email, photoUrl: account.photoUrl);
         return;
       }
     } on GoogleAuthException catch (error) {

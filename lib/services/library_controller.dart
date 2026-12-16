@@ -13,6 +13,7 @@ class LibraryController extends ChangeNotifier {
   static const String _recentKey = 'library.recent.v1';
   static const String _searchesKey = 'library.searches.v1';
   static const String _accountKey = 'library.account.v1';
+  static const String _accountPhotoKey = 'library.account.photo.v1';
   static const String _subtitlesKey = 'library.subtitles.v1';
   static const String _durationsKey = 'library.durations.v1';
   static const int _maxRecent = 20;
@@ -26,6 +27,7 @@ class LibraryController extends ChangeNotifier {
       <String, Map<String, Object>>{};
   final Map<String, String> _durations = <String, String>{};
   String _accountName = '';
+  String _accountPhoto = '';
 
   /// Loads the persisted library. Falls back to an empty library when the
   /// platform store is unavailable.
@@ -44,7 +46,8 @@ class LibraryController extends ChangeNotifier {
         )
         .._loadSubtitlePrefs(preferences.getString(_subtitlesKey))
         .._loadDurations(preferences.getString(_durationsKey))
-        .._accountName = preferences.getString(_accountKey) ?? '';
+        .._accountName = preferences.getString(_accountKey) ?? ''
+        .._accountPhoto = preferences.getString(_accountPhotoKey) ?? '';
     } catch (_) {
       // SharedPreferences is unavailable on some test / preview environments.
       return LibraryController._(null);
@@ -62,6 +65,22 @@ class LibraryController extends ChangeNotifier {
 
   /// The identifier typed on the sign-in screen (email or phone), or empty.
   String get accountName => _accountName;
+
+  /// Portrait of the signed-in Google account, or empty for the generic one.
+  String get accountPhoto => _accountPhoto;
+
+  /// Remembers the Google avatar next to the account name.
+  void setAccountPhoto(String url) {
+    final value = url.trim();
+    if (value == _accountPhoto) return;
+    _accountPhoto = value;
+    if (value.isEmpty) {
+      _preferences?.remove(_accountPhotoKey).ignore();
+    } else {
+      _preferences?.setString(_accountPhotoKey, value).ignore();
+    }
+    notifyListeners();
+  }
 
   /// Remembers who signed in, so the profile can greet them by name.
   void setAccountName(String name) {

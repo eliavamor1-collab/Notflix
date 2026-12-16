@@ -11,6 +11,14 @@ class GoogleAuthException implements Exception {
   String toString() => message;
 }
 
+/// A signed-in Google account.
+class GoogleAccount {
+  const GoogleAccount({required this.email, this.photoUrl = ''});
+
+  final String email;
+  final String photoUrl;
+}
+
 /// Signs the user in with their Google account through Firebase Auth.
 ///
 /// The web OAuth client of the Firebase project is passed as the server
@@ -34,9 +42,9 @@ class GoogleAuthService {
 
   /// Runs the Google account picker and signs in to Firebase.
   ///
-  /// Returns the account email, or null when the user backed out of the
-  /// picker. A real failure throws [GoogleAuthException].
-  Future<String?> signIn() async {
+  /// Returns the account, or null when the user backed out of the picker.
+  /// A real failure throws [GoogleAuthException].
+  Future<GoogleAccount?> signIn() async {
     try {
       await _ensureInitialized();
     } catch (_) {
@@ -61,7 +69,11 @@ class GoogleAuthService {
       final result = await FirebaseAuth.instance.signInWithCredential(
         credential,
       );
-      return result.user?.email ?? account.email;
+      final user = result.user;
+      return GoogleAccount(
+        email: user?.email ?? account.email,
+        photoUrl: user?.photoURL ?? account.photoUrl ?? '',
+      );
     } on FirebaseAuthException catch (error) {
       throw GoogleAuthException(_authMessage(error));
     }
