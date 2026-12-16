@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:ui';
 
-import 'package:flutter/gestures.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,6 +14,9 @@ import 'screens/intro_gate.dart';
 import 'services/library_controller.dart';
 import 'theme/app_theme.dart';
 
+/// True once Firebase came up; analytics is only attached when it did.
+bool _firebaseReady = false;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -19,6 +25,8 @@ Future<void> main() async {
   imageCache
     ..maximumSize = 800
     ..maximumSizeBytes = 100 * 1024 * 1024;
+
+  await _initFirebase();
 
   await SystemChrome.setPreferredOrientations(const <DeviceOrientation>[
     DeviceOrientation.portraitUp,
@@ -29,6 +37,24 @@ Future<void> main() async {
   final library = await LibraryController.load();
 
   runApp(NotflixDriveApp(library: library));
+}
+
+/// Brings up Firebase (Analytics + Crashlytics).
+///
+/// A build without `google-services.json` (tests, desktop) simply runs
+/// offline instead of failing to start.
+Future<void> _initFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    _firebaseReady = true;
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  } catch (_) {
+    _firebaseReady = false;
+  }
 }
 
 /// Full-bleed, Notflix-style UI: hide the status bar and the navigation bar.
@@ -99,6 +125,13 @@ class _NotflixDriveAppState extends State<NotflixDriveApp>
           GlobalCupertinoLocalizations.delegate,
         ],
         scrollBehavior: const _AppScrollBehavior(),
+        navigatorObservers: _firebaseReady
+            ? <NavigatorObserver>[
+                FirebaseAnalyticsObserver(
+                  analytics: FirebaseAnalytics.instance,
+                ),
+              ]
+            : const <NavigatorObserver>[],
         builder: (context, child) => Directionality(
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
