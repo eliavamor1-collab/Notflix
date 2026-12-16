@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
-        android:label="Notflix Drive"
+        android:label="Notflix"
         android:name="${applicationName}"
         android:icon="@drawable/ic_driveflow">
         <activity

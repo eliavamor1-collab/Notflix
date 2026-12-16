@@ -140,7 +140,7 @@ abstract final class AppTypography {
   );
 }
 
-ThemeData buildNotflixDriveTheme() {
+ThemeData buildNotflixTheme() {
   const scheme = ColorScheme.dark(
     primary: AppColors.red,
     onPrimary: AppColors.white,

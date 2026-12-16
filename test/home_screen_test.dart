@@ -40,7 +40,7 @@ void main() {
   testWidgets('renders the catalog and opens a title sheet', (tester) async {
     final library = await LibraryController.load();
 
-    await tester.pumpWidget(NotflixDriveApp(library: library));
+    await tester.pumpWidget(NotflixApp(library: library));
     await pumpApp(tester);
 
     expect(find.text('NOTFLIX'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
   testWidgets('search filters the catalog', (tester) async {
     final library = await LibraryController.load();
 
-    await tester.pumpWidget(NotflixDriveApp(library: library));
+    await tester.pumpWidget(NotflixApp(library: library));
     await pumpApp(tester);
 
     await tester.tap(find.text('חיפוש').last);
@@ -80,7 +80,7 @@ void main() {
 
     final library = await LibraryController.load();
 
-    await tester.pumpWidget(NotflixDriveApp(library: library));
+    await tester.pumpWidget(NotflixApp(library: library));
     await pumpApp(tester);
 
     expect(tester.takeException(), isNull);

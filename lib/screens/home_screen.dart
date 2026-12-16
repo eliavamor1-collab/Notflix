@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../models/video_item.dart';
-import '../services/drive_link_service.dart';
+import '../services/link_service.dart';
 import '../services/library_controller.dart';
 import '../services/video_catalog.dart';
 import '../theme/app_motion.dart';
@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _play(VideoItem video) async {
-    final parsed = DriveLinkService.parseDriveLink(video.driveLink);
+    final parsed = LinkService.parseDriveLink(video.driveLink);
     if (parsed == null) {
       _showMessage('קישור הסרטון אינו תקין. בדוק אותו בקובץ videos.json');
       return;
@@ -198,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
           previewUrl: parsed.isEmbedUrl ? parsed.fileId : null,
           driveUrl: parsed.isEmbedUrl
               ? null
-              : DriveLinkService.buildDriveViewUrl(parsed),
+              : LinkService.buildDriveViewUrl(parsed),
           title: video.playbackTitle,
           videoId: video.id,
         ),

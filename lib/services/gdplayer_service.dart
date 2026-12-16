@@ -104,7 +104,7 @@ class GdPlayerService {
     if (embedUrl == null) {
       final snippet = response.body.replaceAll(RegExp(r'\s+'), ' ').trim();
       throw GdPlayerException(
-        'שירות הצפייה לא החזיר קישור תקין. ייתכן שהקישור לדרייב אינו נתמך.',
+        'שירות הצפייה לא החזיר קישור תקין. ייתכן שהקישור אינו נתמך.',
         detail:
             'תגובת השרת: '
             '${snippet.isEmpty ? '(ריק)' : snippet.substring(0, snippet.length.clamp(0, 180))}',

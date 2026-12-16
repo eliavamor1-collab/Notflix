@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notflix_drive/services/drive_link_service.dart';
+import 'package:notflix_drive/services/link_service.dart';
 
 void main() {
   final catalogFile = File('content/videos.json');
@@ -34,7 +34,7 @@ void main() {
 
         final link = item['driveLink'] as String;
         expect(
-          DriveLinkService.parseDriveLink(link),
+          LinkService.parseDriveLink(link),
           isNotNull,
           reason: 'invalid Drive link for $id: $link',
         );

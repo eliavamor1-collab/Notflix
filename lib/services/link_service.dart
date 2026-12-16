@@ -1,5 +1,5 @@
 /// Parsing and URL construction for Drive links and gdplayer embed URLs.
-class DriveLinkService {
+class LinkService {
   static final RegExp _fileIdPattern = RegExp(r'^[A-Za-z0-9_-]{10,200}$');
 
   static const Set<String> _allowedHosts = {
@@ -12,7 +12,7 @@ class DriveLinkService {
 
   /// Parses Drive links and gdplayer embed URLs.
   /// Supports raw file IDs, /file/d/{id}/view, /open?id={id}, and gdplayer URLs.
-  static ParsedDriveLink? parseDriveLink(String rawLink) {
+  static ParsedLink? parseDriveLink(String rawLink) {
     final input = rawLink.trim();
     if (input.isEmpty) return null;
 
@@ -24,11 +24,11 @@ class DriveLinkService {
         (embedUri.host.toLowerCase() == 'gdplayer.to' ||
             embedUri.host.toLowerCase().endsWith('.gdplayer.to')) &&
         embedUri.path.startsWith('/embed')) {
-      return ParsedDriveLink(fileId: input, isEmbedUrl: true);
+      return ParsedLink(fileId: input, isEmbedUrl: true);
     }
 
     if (_fileIdPattern.hasMatch(input)) {
-      return ParsedDriveLink(fileId: input);
+      return ParsedLink(fileId: input);
     }
 
     final uri = Uri.tryParse(input);
@@ -58,7 +58,7 @@ class DriveLinkService {
     }
 
     final resourceKey = query['resourcekey']?.trim();
-    return ParsedDriveLink(
+    return ParsedLink(
       fileId: fileId,
       resourceKey: resourceKey == null || resourceKey.isEmpty
           ? null
@@ -68,7 +68,7 @@ class DriveLinkService {
 
   /// Builds the canonical Google Drive "view" link for [link].
   /// This is the link the app stores in the catalog and sends to gdplayer.
-  static String buildDriveViewUrl(ParsedDriveLink link) {
+  static String buildDriveViewUrl(ParsedLink link) {
     if (link.isEmbedUrl) return link.fileId;
 
     final queryParameters = link.resourceKey == null
@@ -86,8 +86,8 @@ class DriveLinkService {
       parseDriveLink(rawLink) != null;
 }
 
-class ParsedDriveLink {
-  const ParsedDriveLink({
+class ParsedLink {
+  const ParsedLink({
     required this.fileId,
     this.resourceKey,
     this.isEmbedUrl = false,
@@ -99,5 +99,5 @@ class ParsedDriveLink {
 
   @override
   String toString() =>
-      'ParsedDriveLink(fileId: $fileId, resourceKey: ${resourceKey == null ? 'none' : 'present'}, embedUrl: $isEmbedUrl)';
+      'ParsedLink(fileId: $fileId, resourceKey: ${resourceKey == null ? 'none' : 'present'}, embedUrl: $isEmbedUrl)';
 }

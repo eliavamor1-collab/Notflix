@@ -1,7 +1,7 @@
 ﻿name: notflix_drive
 description: A mobile-first Google Drive video player built with Flutter.
 publish_to: "none"
-version: 3.3.1+40
+version: 3.3.2+41
 
 environment:
   sdk: ">=3.12.0 <4.0.0"

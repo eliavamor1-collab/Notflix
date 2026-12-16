@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-import 'drive_link_service.dart';
+import 'link_service.dart';
 
 /// A downloadable subtitle track listed in `content/subtitles.json`.
 class SubtitleTrack {
@@ -109,7 +109,7 @@ class SubtitleService {
       if (byId != null) return byId;
     }
 
-    final parsed = DriveLinkService.parseDriveLink(driveUrl);
+    final parsed = LinkService.parseDriveLink(driveUrl);
     if (parsed != null) {
       final byFile = manifest[parsed.fileId];
       if (byFile != null) return byFile;

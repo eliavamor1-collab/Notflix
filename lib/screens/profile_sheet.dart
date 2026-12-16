@@ -154,7 +154,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'כל התוכן מוזרם מ-Google Drive',
+                          'כל התוכן מהספרייה שלך',
                           style: AppTypography.meta.copyWith(
                             color: AppColors.mutedDeep,
                             fontSize: 11,

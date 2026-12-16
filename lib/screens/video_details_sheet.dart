@@ -175,7 +175,7 @@ class VideoDetailsSheet extends StatelessWidget {
                             label: 'מקור',
                             value: video.driveLink.contains('gdplayer')
                                 ? 'gdplayer.to'
-                                : 'Google Drive',
+                                : 'Google',
                           ),
                         ],
                       ),

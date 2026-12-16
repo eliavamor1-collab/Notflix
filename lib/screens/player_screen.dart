@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-import '../services/drive_link_service.dart';
+import '../services/link_service.dart';
 import '../services/gdplayer_service.dart';
 import '../services/library_controller.dart';
 import '../services/subtitle_service.dart';
@@ -119,7 +119,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (widget.videoId.isNotEmpty) return widget.videoId;
     final source = widget.driveUrl;
     if (source == null) return '';
-    return DriveLinkService.parseDriveLink(source)?.fileId ?? '';
+    return LinkService.parseDriveLink(source)?.fileId ?? '';
   }
 
   Future<void> _enterImmersiveMode() async {
@@ -154,7 +154,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         NavigationDelegate(
           onNavigationRequest: _handleNavigation,
           onPageStarted: (url) {
-            debugPrint('NotflixDrive: page started (${_safeHost(url)})');
+            debugPrint('Notflix: page started (${_safeHost(url)})');
             if (!mounted) return;
             setState(() {
               _isLoading = true;
@@ -169,7 +169,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             setState(() => _loadProgress = progress);
           },
           onPageFinished: (url) {
-            debugPrint('NotflixDrive: page finished (${_safeHost(url)})');
+            debugPrint('Notflix: page finished (${_safeHost(url)})');
             if (!mounted) return;
             setState(() {
               _isLoading = false;
@@ -192,13 +192,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
           onWebResourceError: (error) {
             if (error.isForMainFrame != true) {
               debugPrint(
-                'NotflixDrive: ignored subresource error ${error.errorCode}',
+                'Notflix: ignored subresource error ${error.errorCode}',
               );
               return;
             }
 
             debugPrint(
-              'NotflixDrive: main-frame error ${error.errorCode}: '
+              'Notflix: main-frame error ${error.errorCode}: '
               '${error.description}',
             );
             if (!mounted) return;
@@ -234,13 +234,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
       if (allowed) return NavigationDecision.navigate;
 
-      debugPrint('NotflixDrive: blocked navigation to $host');
+      debugPrint('Notflix: blocked navigation to $host');
       return NavigationDecision.prevent;
     }
 
     // Ad scripts also try intent:// and market:// links to open other apps.
     // Nothing from the player page is allowed to launch an external app.
-    debugPrint('NotflixDrive: blocked external scheme $scheme');
+    debugPrint('Notflix: blocked external scheme $scheme');
     return NavigationDecision.prevent;
   }
 
@@ -351,7 +351,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
       await _controller.runJavaScript(jsCode);
     } catch (error) {
-      debugPrint('NotflixDrive: failed to inject player controls: $error');
+      debugPrint('Notflix: failed to inject player controls: $error');
     }
   }
 
@@ -411,7 +411,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
       if (closed == true || '$closed' == 'true') return;
     } catch (error) {
-      debugPrint('NotflixDrive: overlay dismiss failed: $error');
+      debugPrint('Notflix: overlay dismiss failed: $error');
     }
 
     if (!mounted) return;
@@ -466,7 +466,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       });
     }
 
-    final parsed = DriveLinkService.parseDriveLink(driveUrl);
+    final parsed = LinkService.parseDriveLink(driveUrl);
 
     try {
       final embedUrl = await _resolver.resolveEmbedUrl(
@@ -474,13 +474,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
         cacheKey: parsed?.fileId ?? '',
         forceRefresh: forceRefresh,
       );
-      debugPrint('NotflixDrive: playback link ready (${embedUrl.host})');
+      debugPrint('Notflix: playback link ready (${embedUrl.host})');
       if (!mounted) return;
       _fromGdPlayer = true;
       setState(() => _isPreparing = false);
       await _loadUrl(embedUrl.toString());
     } on GdPlayerException catch (error) {
-      debugPrint('NotflixDrive: resolve failed: $error');
+      debugPrint('Notflix: resolve failed: $error');
       if (!mounted) return;
       _fromGdPlayer = false;
       setState(() {
@@ -491,7 +491,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _errorDetail = error.detail;
       });
     } catch (error) {
-      debugPrint('NotflixDrive: resolve failed unexpectedly: $error');
+      debugPrint('Notflix: resolve failed unexpectedly: $error');
       if (!mounted) return;
       _fromGdPlayer = false;
       setState(() {
@@ -530,7 +530,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         );
         videoCount = int.tryParse('$result') ?? 0;
       } catch (error) {
-        debugPrint('NotflixDrive: video probe failed: $error');
+        debugPrint('Notflix: video probe failed: $error');
         return;
       }
 
@@ -538,7 +538,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (token != _loadToken || expectedUrl != _activeUrl) return;
 
       final host = Uri.tryParse(_activeUrl ?? '')?.host ?? 'gdplayer.to';
-      debugPrint('NotflixDrive: embed has no video ($host) -> showing error');
+      debugPrint('Notflix: embed has no video ($host) -> showing error');
       _fromGdPlayer = false;
       if (!mounted) return;
       setState(() {
@@ -580,10 +580,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
         final result = await _controller.runJavaScriptReturningResult(js);
         // runJavaScriptReturningResult returns JSON strings with quotes.
         final text = '$result'.replaceAll('"', '');
-        debugPrint('NotflixDrive: gdplayer auto-play: $text');
+        debugPrint('Notflix: gdplayer auto-play: $text');
         if (text == 'playing' || text.startsWith('started-from-')) return;
       } catch (error) {
-        debugPrint('NotflixDrive: auto-play attempt failed: $error');
+        debugPrint('Notflix: auto-play attempt failed: $error');
       }
     }
   }
@@ -630,7 +630,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     try {
       await _controller.runJavaScript(js);
     } catch (error) {
-      debugPrint('NotflixDrive: quality setup failed: $error');
+      debugPrint('Notflix: quality setup failed: $error');
     }
   }
 
@@ -663,7 +663,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await _controller.enableZoom(true);
       await _controller.loadRequest(Uri.parse(url));
     } catch (error) {
-      debugPrint('NotflixDrive: failed to load preview: $error');
+      debugPrint('Notflix: failed to load preview: $error');
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -692,7 +692,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         <String, Object?>{'webViewIdentifier': webViewIdentifier},
       );
     } catch (error) {
-      debugPrint('NotflixDrive: control-hiding injection failed: $error');
+      debugPrint('Notflix: control-hiding injection failed: $error');
     }
   }
 
@@ -728,7 +728,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await _controller.runJavaScript(SubtitleService.overlayScript);
       await _applySubtitleCues();
     } catch (error) {
-      debugPrint('NotflixDrive: subtitle overlay injection failed: $error');
+      debugPrint('Notflix: subtitle overlay injection failed: $error');
     }
   }
 
@@ -742,7 +742,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         'if (window.__ndSetCcActive) window.__ndSetCcActive($active);',
       );
     } catch (error) {
-      debugPrint('NotflixDrive: subtitle update failed: $error');
+      debugPrint('Notflix: subtitle update failed: $error');
     }
   }
 
@@ -790,7 +790,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
       return null;
     } catch (error) {
-      debugPrint('NotflixDrive: subtitle download failed: $error');
+      debugPrint('Notflix: subtitle download failed: $error');
       return 'הורדת הכתוביות נכשלה. בדוק את החיבור ונסה שוב.';
     }
   }
@@ -800,7 +800,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<String?> _switchSubtitleSource(SubtitleTrack? track) async {
     final targetUrl = track?.url ?? widget.driveUrl;
     if (targetUrl == null) return 'אין קישור סרטון להחליף אליו.';
-    final parsed = DriveLinkService.parseDriveLink(targetUrl);
+    final parsed = LinkService.parseDriveLink(targetUrl);
     if (parsed == null) return 'קישור הסרטון של הכתוביות אינו תקין.';
 
     double position = 0;
@@ -811,7 +811,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
       position = double.tryParse('$result') ?? 0;
     } catch (error) {
-      debugPrint('NotflixDrive: could not read playback position: $error');
+      debugPrint('Notflix: could not read playback position: $error');
     }
 
     List<SubtitleCue> cues = const <SubtitleCue>[];
@@ -825,7 +825,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         );
       } catch (error) {
-        debugPrint('NotflixDrive: subtitle source file failed: $error');
+        debugPrint('Notflix: subtitle source file failed: $error');
       }
     }
 
@@ -834,7 +834,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _activeSubtitle = track;
       _subtitleCues = cues;
       _pendingSeekSeconds = position > 2 ? position : null;
-      _playbackSourceUrl = DriveLinkService.buildDriveViewUrl(parsed);
+      _playbackSourceUrl = LinkService.buildDriveViewUrl(parsed);
     });
     await _startPlayback();
     return null;
@@ -862,7 +862,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           return;
         }
       } catch (error) {
-        debugPrint('NotflixDrive: duration probe failed: $error');
+        debugPrint('Notflix: duration probe failed: $error');
       }
     }
   }
@@ -894,11 +894,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         final value = double.tryParse('$result') ?? -1;
         if (value >= 0) {
           _pendingSeekSeconds = null;
-          debugPrint('NotflixDrive: resumed at ${value.toStringAsFixed(1)}s');
+          debugPrint('Notflix: resumed at ${value.toStringAsFixed(1)}s');
           return;
         }
       } catch (error) {
-        debugPrint('NotflixDrive: seek attempt failed: $error');
+        debugPrint('Notflix: seek attempt failed: $error');
       }
     }
   }

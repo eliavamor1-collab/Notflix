@@ -36,7 +36,7 @@ Future<void> main() async {
 
   final library = await LibraryController.load();
 
-  runApp(NotflixDriveApp(library: library));
+  runApp(NotflixApp(library: library));
 }
 
 /// Brings up Firebase (Analytics + Crashlytics).
@@ -76,17 +76,16 @@ Future<void> enableImmersiveFullscreen() async {
   );
 }
 
-class NotflixDriveApp extends StatefulWidget {
-  const NotflixDriveApp({super.key, required this.library});
+class NotflixApp extends StatefulWidget {
+  const NotflixApp({super.key, required this.library});
 
   final LibraryController library;
 
   @override
-  State<NotflixDriveApp> createState() => _NotflixDriveAppState();
+  State<NotflixApp> createState() => _NotflixAppState();
 }
 
-class _NotflixDriveAppState extends State<NotflixDriveApp>
-    with WidgetsBindingObserver {
+class _NotflixAppState extends State<NotflixApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -113,7 +112,7 @@ class _NotflixDriveAppState extends State<NotflixDriveApp>
       child: MaterialApp(
         title: appName,
         debugShowCheckedModeBanner: false,
-        theme: buildNotflixDriveTheme(),
+        theme: buildNotflixTheme(),
         locale: const Locale('he', 'IL'),
         supportedLocales: const <Locale>[
           Locale('he', 'IL'),
