@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../services/google_auth_service.dart';
 import '../services/library_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/google_auth_button.dart';
 import '../widgets/notflix_logo.dart';
 import '../widgets/outlined_text.dart';
 import '../widgets/sign_in_form.dart';
@@ -37,6 +39,8 @@ class _IntroGateState extends State<IntroGate> {
   _Stage _stage = _Stage.intro;
   VideoPlayerController? _intro;
   VideoPlayerController? _loop;
+  bool _googleBusy = false;
+  String? _googleError;
 
   @override
   void initState() {
@@ -136,6 +140,33 @@ class _IntroGateState extends State<IntroGate> {
     unawaited(loop?.dispose());
   }
 
+  /// Real Google sign-in through Firebase Auth. A cancelled picker stays on
+  /// this screen; a failure is shown under the button.
+  Future<void> _googleSignIn() async {
+    setState(() {
+      _googleBusy = true;
+      _googleError = null;
+    });
+    try {
+      final email = await GoogleAuthService.instance.signIn();
+      if (!mounted) return;
+      if (email != null) {
+        _enterApp(email);
+        return;
+      }
+    } on GoogleAuthException catch (error) {
+      if (mounted) setState(() => _googleError = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _googleError = 'ההתחברות לגוגל נכשלה. נסה שוב.');
+      }
+    } finally {
+      if (mounted && _stage != _Stage.app) {
+        setState(() => _googleBusy = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -154,6 +185,9 @@ class _IntroGateState extends State<IntroGate> {
             key: const ValueKey<String>('signIn'),
             controller: _loop,
             onContinue: _enterApp,
+            onGoogle: _googleSignIn,
+            googleBusy: _googleBusy,
+            googleError: _googleError,
           ),
           _Stage.app => KeyedSubtree(
             key: const ValueKey<String>('app'),
@@ -204,10 +238,16 @@ class _SignInStage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onContinue,
+    required this.onGoogle,
+    required this.googleBusy,
+    this.googleError,
   });
 
   final VideoPlayerController? controller;
   final ValueChanged<String> onContinue;
+  final VoidCallback onGoogle;
+  final bool googleBusy;
+  final String? googleError;
 
   @override
   Widget build(BuildContext context) {
@@ -232,24 +272,72 @@ class _SignInStage extends StatelessWidget {
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsetsDirectional.fromSTEB(28, 24, 28, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const NotflixMark(height: 54),
-                  const SizedBox(height: 12),
-                  OutlinedText(
-                    'צפו בסדרות וסרטים בכל זמן, מכל מקום.',
-                    textAlign: TextAlign.center,
-                    strokeWidth: 1.1,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const NotflixMark(height: 54),
+                    const SizedBox(height: 12),
+                    OutlinedText(
+                      'צפו בסדרות וסרטים בכל זמן, מכל מקום.',
+                      textAlign: TextAlign.center,
+                      strokeWidth: 1.1,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.88),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 34),
-                  SignInForm(onSubmit: onContinue),
-                ],
+                    const SizedBox(height: 34),
+                    SignInForm(onSubmit: onContinue),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Divider(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            height: 1,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: 12,
+                          ),
+                          child: Text(
+                            'או',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Divider(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            height: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    GoogleAuthButton(onPressed: onGoogle, busy: googleBusy),
+                    if (googleError != null) ...<Widget>[
+                      const SizedBox(height: 10),
+                      Text(
+                        googleError!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFFE87C03),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
