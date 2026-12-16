@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "items": {
+    "EXAMPLE_VIDEO_ID": [
+      {
+        "lang": "he",
+        "label": "עברית",
+        "url": "https://drive.google.com/uc?export=download&id=EXAMPLE_SUBTITLE_FILE_ID"
+      }
+    ],
+    "EXAMPLE_VIDEO_ID_WITH_ALTERNATE_COPY": [
+      {
+        "lang": "he",
+        "label": "עברית (כתוביות צרובות)",
+        "kind": "video",
+        "url": "https://drive.google.com/file/d/EXAMPLE_VIDEO_FILE_ID/view",
+        "subtitleUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_SUBTITLE_FILE_ID"
+      }
+    ]
+  }
+}

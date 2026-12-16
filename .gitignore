@@ -1,0 +1,30 @@
+.dart_tool/
+.packages
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+.idea/
+*.iml
+.vscode/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Private catalog: the Drive links never leave this machine.
+content/videos.json
+content/subtitles.json
+
+# Large intro clips: add your own copies of the two mp4 files.
+assets/intro/*.mp4
+
+# Firebase client config (generated per project).
+android/app/google-services.json
+
+# Python leftovers
+__pycache__/
+*.pyc

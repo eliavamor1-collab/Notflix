@@ -1,0 +1,301 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+
+import '../services/library_controller.dart';
+import '../theme/app_theme.dart';
+import '../widgets/notflix_logo.dart';
+import '../widgets/outlined_text.dart';
+import '../widgets/sign_in_form.dart';
+
+/// The launch sequence: the Notflix ident once, then the looping sign-in
+/// backdrop with the Google button. [child] is the app itself.
+///
+/// Both clips are bundled assets. If the platform cannot play them (widget
+/// tests, an unsupported codec) the sequence degrades to the next stage
+/// instead of trapping the user on a black screen.
+class IntroGate extends StatefulWidget {
+  const IntroGate({
+    super.key,
+    required this.child,
+    this.introAsset = 'assets/intro/Notflix_Intro.mp4',
+    this.signInAsset = 'assets/intro/Loop_BG_Google_Sign-In.mp4',
+  });
+
+  final Widget child;
+  final String introAsset;
+  final String signInAsset;
+
+  @override
+  State<IntroGate> createState() => _IntroGateState();
+}
+
+enum _Stage { intro, signIn, app }
+
+class _IntroGateState extends State<IntroGate> {
+  _Stage _stage = _Stage.intro;
+  VideoPlayerController? _intro;
+  VideoPlayerController? _loop;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_playIntro());
+  }
+
+  @override
+  void dispose() {
+    _intro?.removeListener(_watchIntro);
+    unawaited(_intro?.dispose());
+    unawaited(_loop?.dispose());
+    super.dispose();
+  }
+
+  Future<void> _playIntro() async {
+    final controller = VideoPlayerController.asset(widget.introAsset);
+    try {
+      await controller.initialize().timeout(const Duration(seconds: 12));
+      await controller.setVolume(1);
+      await controller.play();
+      if (!mounted) {
+        unawaited(_safelyDispose(controller));
+        return;
+      }
+      controller.addListener(_watchIntro);
+      setState(() => _intro = controller);
+    } catch (_) {
+      unawaited(_safelyDispose(controller));
+      if (mounted) await _openSignIn();
+    }
+  }
+
+  /// Disposing can itself hang when the platform side never came up, so it is
+  /// never awaited.
+  static Future<void> _safelyDispose(VideoPlayerController controller) async {
+    try {
+      await controller.dispose();
+    } catch (_) {
+      // Nothing to clean up on this platform.
+    }
+  }
+
+  /// Advances when the ident ends (or fails mid-way), so a broken clip never
+  /// leaves a frozen frame on screen.
+  void _watchIntro() {
+    final controller = _intro;
+    if (controller == null || _stage != _Stage.intro) return;
+    final value = controller.value;
+    if (value.hasError) {
+      unawaited(_openSignIn());
+      return;
+    }
+    if (!value.isInitialized || value.duration <= Duration.zero) return;
+    if (value.position >= value.duration - const Duration(milliseconds: 120)) {
+      unawaited(_openSignIn());
+    }
+  }
+
+  Future<void> _openSignIn() async {
+    if (_stage != _Stage.intro || !mounted) return;
+    final old = _intro;
+    old?.removeListener(_watchIntro);
+    setState(() {
+      _stage = _Stage.signIn;
+      _intro = null;
+    });
+    unawaited(old?.dispose());
+    await _playLoop();
+  }
+
+  Future<void> _playLoop() async {
+    final controller = VideoPlayerController.asset(widget.signInAsset);
+    try {
+      await controller.initialize().timeout(const Duration(seconds: 12));
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      await controller.play();
+      if (!mounted) {
+        unawaited(_safelyDispose(controller));
+        return;
+      }
+      setState(() => _loop = controller);
+    } catch (_) {
+      unawaited(_safelyDispose(controller));
+    }
+  }
+
+  void _enterApp(String identifier) {
+    if (_stage == _Stage.app) return;
+    LibraryScope.of(context).setAccountName(identifier);
+    final loop = _loop;
+    setState(() {
+      _stage = _Stage.app;
+      _loop = null;
+    });
+    unawaited(loop?.dispose());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.black,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 520),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: switch (_stage) {
+          _Stage.intro => _IntroStage(
+            key: const ValueKey<String>('intro'),
+            controller: _intro,
+            onSkip: () => unawaited(_openSignIn()),
+          ),
+          _Stage.signIn => _SignInStage(
+            key: const ValueKey<String>('signIn'),
+            controller: _loop,
+            onContinue: _enterApp,
+          ),
+          _Stage.app => KeyedSubtree(
+            key: const ValueKey<String>('app'),
+            child: widget.child,
+          ),
+        },
+      ),
+    );
+  }
+}
+
+class _IntroStage extends StatelessWidget {
+  const _IntroStage({
+    super.key,
+    required this.controller,
+    required this.onSkip,
+  });
+
+  final VideoPlayerController? controller;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'דלג על הפתיח',
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onSkip,
+        child: ColoredBox(
+          color: Colors.black,
+          child: Center(
+            child: controller == null
+                ? const SizedBox.shrink()
+                : AspectRatio(
+                    aspectRatio: controller!.value.aspectRatio,
+                    child: VideoPlayer(controller!),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SignInStage extends StatelessWidget {
+  const _SignInStage({
+    super.key,
+    required this.controller,
+    required this.onContinue,
+  });
+
+  final VideoPlayerController? controller;
+  final ValueChanged<String> onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = controller != null && controller!.value.isInitialized;
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        if (ready)
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: controller!.value.size.width,
+              height: controller!.value.size.height,
+              child: VideoPlayer(controller!),
+            ),
+          )
+        else
+          const IntroBackdropFallback(),
+        const IntroScrim(),
+        SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.fromSTEB(28, 24, 28, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const NotflixMark(height: 54),
+                  const SizedBox(height: 12),
+                  OutlinedText(
+                    'צפו בסדרות וסרטים בכל זמן, מכל מקום.',
+                    textAlign: TextAlign.center,
+                    strokeWidth: 1.1,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 34),
+                  SignInForm(onSubmit: onContinue),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shared dark scrim so text stays readable over the loop video.
+class IntroScrim extends StatelessWidget {
+  const IntroScrim({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: <double>[0, 0.45, 1],
+          colors: <Color>[
+            Color(0x66000000),
+            Color(0x22000000),
+            Color(0xCC000000),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A soft placeholder shown when the video cannot be played.
+class IntroBackdropFallback extends StatelessWidget {
+  const IntroBackdropFallback({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment.topCenter,
+          radius: 1.2,
+          colors: <Color>[Color(0xFF2A0A0C), AppColors.background],
+        ),
+      ),
+    );
+  }
+}

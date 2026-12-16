@@ -1,0 +1,33 @@
+﻿name: notflix_drive
+description: A mobile-first Google Drive video player built with Flutter.
+publish_to: "none"
+version: 2.17.0+36
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.14.1
+  video_player: ^2.9.5
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - content/videos.json
+    - content/subtitles.json
+    - assets/intro/
+    - assets/notflix_Logo.png
