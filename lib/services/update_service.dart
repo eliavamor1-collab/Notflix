@@ -1,4 +1,6 @@
-import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../app_info.dart';
@@ -18,22 +20,23 @@ class UpdateInfo {
   final String notes;
 }
 
-/// Checks Firebase Remote Config for a newer build.
+/// Checks the GitHub releases of this project for a newer build.
 ///
-/// Remote Config keys (set them in the console when you publish a release):
-/// - `notflix_latest_version`: the version name that must be installed,
-///   for example `3.4.0`.
-/// - `notflix_update_url`: where the APK can be downloaded.
-/// - `notflix_update_notes`: one line shown in the dialog.
+/// The check reads `https://api.github.com/repos/<owner>/<repo>/releases/latest`:
+/// - `tag_name` is the version, with or without a leading `v` (`v3.4.0`).
+/// - an `.apk` asset is the download; without one the release page is opened.
+/// - the release body's first line is shown as the notes.
 ///
-/// Anything missing or unreachable simply means "no update", so the app
-/// never blocks itself because of a network problem.
+/// Publishing an update is then: `git tag v3.4.0 && git push --tags` and
+/// `gh release create v3.4.0 --notes "..." [app-release.apk]`.
+///
+/// Any failure (offline, rate limit, no releases yet) means "no update", so
+/// the app never blocks itself because of the network.
 class UpdateService {
   UpdateService._();
 
-  static const String _versionKey = 'notflix_latest_version';
-  static const String _urlKey = 'notflix_update_url';
-  static const String _notesKey = 'notflix_update_notes';
+  static const String _owner = 'eliavamor1-collab';
+  static const String _repo = 'Notflix';
 
   /// The installed version name, without the build number.
   static Future<String> installedVersion() async {
@@ -47,37 +50,75 @@ class UpdateService {
 
   /// The pending update, or null when the app is up to date.
   static Future<UpdateInfo?> check() async {
+    final installed = await installedVersion();
     try {
-      final remote = FirebaseRemoteConfig.instance;
-      await remote.setConfigSettings(
-        RemoteConfigSettings(
-          fetchTimeout: const Duration(seconds: 6),
-          minimumFetchInterval: const Duration(minutes: 5),
-        ),
+      final client = HttpClient();
+      final uri = Uri.https(
+        'api.github.com',
+        '/repos/$_owner/$_repo/releases/latest',
       );
-      await remote.setDefaults(<String, dynamic>{
-        _versionKey: appVersion.split('+').first,
-        _urlKey: '',
-        _notesKey: '',
-      });
-      await remote.fetchAndActivate();
-
-      final latest = remote.getString(_versionKey).trim();
-      final url = remote.getString(_urlKey).trim();
-      if (latest.isEmpty || url.isEmpty) return null;
-
-      final installed = await installedVersion();
-      if (compareVersions(latest, installed) <= 0) return null;
-
-      return UpdateInfo(
-        latestVersion: latest,
-        installedVersion: installed,
-        downloadUrl: url,
-        notes: remote.getString(_notesKey).trim(),
+      final request = await client.getUrl(uri);
+      request.headers
+        ..set('Accept', 'application/vnd.github+json')
+        ..set('User-Agent', 'Notflix-Drive');
+      final response = await request.close().timeout(
+        const Duration(seconds: 8),
       );
+      final body = await response.transform(utf8.decoder).join();
+      client.close();
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic>) return null;
+      return parseRelease(decoded, installed);
     } catch (_) {
       return null;
     }
+  }
+
+  /// Turns one GitHub release payload into an [UpdateInfo], or null when the
+  /// release is not newer than [installed].
+  static UpdateInfo? parseRelease(
+    Map<String, dynamic> release,
+    String installed,
+  ) {
+    final latest = (release['tag_name'] ?? '')
+        .toString()
+        .replaceFirst(RegExp(r'^[vV]'), '')
+        .trim();
+    if (latest.isEmpty) return null;
+    if (compareVersions(latest, installed) <= 0) return null;
+
+    var downloadUrl = '';
+    final assets = release['assets'];
+    if (assets is List) {
+      for (final asset in assets) {
+        if (asset is! Map) continue;
+        final name = (asset['name'] ?? '').toString().toLowerCase();
+        if (!name.endsWith('.apk')) continue;
+        downloadUrl = (asset['browser_download_url'] ?? '').toString();
+        if (downloadUrl.isNotEmpty) break;
+      }
+    }
+    if (downloadUrl.isEmpty) {
+      downloadUrl = (release['html_url'] ?? '').toString();
+    }
+    if (downloadUrl.isEmpty) return null;
+
+    return UpdateInfo(
+      latestVersion: latest,
+      installedVersion: installed,
+      downloadUrl: downloadUrl,
+      notes: firstLine((release['body'] ?? '').toString()),
+    );
+  }
+
+  /// The first meaningful line of a release body.
+  static String firstLine(String body) {
+    for (final line in body.split(RegExp(r'\r?\n'))) {
+      final trimmed = line.replaceAll(RegExp(r'^[\s#*\-]+'), '').trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+    return '';
   }
 
   /// Compares dotted versions: negative when [a] is older than [b].
