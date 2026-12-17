@@ -81,8 +81,11 @@ class _UpdateDialogState extends State<UpdateDialog>
       // send back when the install fails on their phone.
       final text = error.toString();
       if (mounted) {
-        setState(() => _error = 'העדכון נכשל: '
-            '${text.length > 90 ? text.substring(0, 90) : text}');
+        setState(
+          () => _error =
+              'העדכון נכשל: '
+              '${text.length > 90 ? text.substring(0, 90) : text}',
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);

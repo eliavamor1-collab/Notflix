@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:open_filex/open_filex.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -190,19 +190,34 @@ class UpdateService {
     }
   }
 
+  /// Channel to the installer code in MainActivity.
+  static const MethodChannel updateChannel = MethodChannel(
+    'com.eliav.notflix/update',
+  );
+
   /// Hands the APK to the system installer.
   ///
   /// Android always asks the user to confirm an install of a sideloaded app
   /// (unless the app is a device owner), so this opens that one dialog.
   static Future<void> installApk(File apk) async {
-    final result = await OpenFilex.open(
-      apk.path,
-      type: 'application/vnd.android.package-archive',
-    );
-    if (result.type != ResultType.done) {
-      throw UpdateException(
-        result.message.isEmpty ? 'לא הצלחתי לפתוח את המתקין.' : result.message,
+    final String? outcome;
+    try {
+      outcome = await updateChannel.invokeMethod<String>(
+        'installApk',
+        <String, String>{'path': apk.path},
       );
+    } on PlatformException catch (error) {
+      throw UpdateException(error.message ?? error.code);
+    }
+    switch (outcome) {
+      case 'started':
+        return;
+      case 'permission':
+        throw const UpdateException(
+          'אשר ל-Notflix להתקין אפליקציות, ואז נסה שוב.',
+        );
+      default:
+        throw const UpdateException('לא הצלחתי לפתוח את המתקין.');
     }
   }
 }
