@@ -24,6 +24,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "installApk" -> installApk(call.argument<String>("path"), result)
+                    "cacheDir" -> result.success(cacheDir.absolutePath)
                     else -> result.notImplemented()
                 }
             }

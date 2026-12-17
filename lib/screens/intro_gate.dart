@@ -144,6 +144,7 @@ class _IntroGateState extends State<IntroGate> {
   /// Blocks the app behind a forced-update dialog when a newer GitHub
   /// release exists. Offline (or no releases) simply means no dialog.
   Future<void> _checkForUpdate() async {
+    unawaited(UpdateService.clearDownloadedApk());
     final update = await UpdateService.check();
     if (!mounted || update == null) return;
     await showDialog<void>(

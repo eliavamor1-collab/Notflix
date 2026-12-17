@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../app_info.dart';
 
@@ -157,8 +156,13 @@ class UpdateService {
     UpdateInfo update, {
     void Function(double progress)? onProgress,
   }) async {
-    final directory = await getTemporaryDirectory();
-    final file = File('${directory.path}/notflix-update.apk');
+    // The cache directory comes from our own Kotlin side: path_provider's
+    // Android implementation goes through JNI, which fails on some devices.
+    final cachePath = await updateChannel.invokeMethod<String>('cacheDir');
+    if (cachePath == null || cachePath.isEmpty) {
+      throw const UpdateException('לא נמצאה תיקיית זיכרון זמנית.');
+    }
+    final file = File('$cachePath/notflix-update.apk');
     if (await file.exists()) await file.delete();
 
     final client = HttpClient();
@@ -194,6 +198,21 @@ class UpdateService {
   static const MethodChannel updateChannel = MethodChannel(
     'com.eliav.notflix/update',
   );
+
+  /// Deletes a downloaded update that is no longer needed.
+  ///
+  /// Installing restarts the app, so the "delete on resume" of the dialog was
+  /// lost with the old process; this runs on the next launch instead.
+  static Future<void> clearDownloadedApk() async {
+    try {
+      final cachePath = await updateChannel.invokeMethod<String>('cacheDir');
+      if (cachePath == null || cachePath.isEmpty) return;
+      final file = File('$cachePath/notflix-update.apk');
+      if (await file.exists()) await file.delete();
+    } catch (_) {
+      // Nothing to clean up.
+    }
+  }
 
   /// Hands the APK to the system installer.
   ///
