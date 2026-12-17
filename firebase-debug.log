@@ -1,0 +1,33 @@
+[debug] [2026-12-17T00:01:35.945Z] ----------------------------------------------------------------------
+[debug] [2026-12-17T00:01:35.947Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\user\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js apps:android:sha:create 1:615285327:android:ec85461941a6b97bbaa03a 1D:74:4B:38:5F:4C:BA:66:C1:C1:23:A2:22:07:AF:42:AF:F5:12:61 --project notflix1233
+[debug] [2026-12-17T00:01:35.947Z] CLI Version:   15.35.0
+[debug] [2026-12-17T00:01:35.947Z] Platform:      win32
+[debug] [2026-12-17T00:01:35.947Z] Node Version:  v24.19.0
+[debug] [2026-12-17T00:01:35.948Z] Detected Agent: opencode
+[debug] [2026-12-17T00:01:35.948Z] Time:          Thu Dec 17 2026 02:01:35 GMT+0200 (שעון ישראל (חורף))
+[debug] [2026-12-17T00:01:35.948Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-17T00:01:35.956Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-17T00:01:35.956Z] > authorizing via signed-in user (eliavamor1@gmail.com)
+[debug] [2026-12-17T00:01:35.973Z] Checked if tokens are valid: true, expires at: 1797468185769
+[debug] [2026-12-17T00:01:35.973Z] Checked if tokens are valid: true, expires at: 1797468185769
+[debug] [2026-12-17T00:01:35.974Z] >>> [apiv2][query] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha [none]
+[debug] [2026-12-17T00:01:35.974Z] >>> [apiv2][body] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha {"shaHash":"1D:74:4B:38:5F:4C:BA:66:C1:C1:23:A2:22:07:AF:42:AF:F5:12:61","certType":"SHA_1"}
+[debug] [2026-12-17T00:01:38.048Z] <<< [apiv2][status] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha 200
+[debug] [2026-12-17T00:01:38.048Z] <<< [apiv2][body] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha {"name":"projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha/15dd6243487611ff","shaHash":"1d744b385f4cba66c1c123a22207af42aff51261","certType":"SHA_1"}
+[debug] [2026-12-17T00:01:38.823Z] ----------------------------------------------------------------------
+[debug] [2026-12-17T00:01:38.825Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\user\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js apps:android:sha:create 1:615285327:android:ec85461941a6b97bbaa03a 69:A2:38:3B:C6:86:B4:01:14:41:23:B3:D7:6C:A6:C4:03:1B:4E:41:99:70:6F:14:A1:95:AF:B9:82:6A:B4:40 --project notflix1233
+[debug] [2026-12-17T00:01:38.825Z] CLI Version:   15.35.0
+[debug] [2026-12-17T00:01:38.825Z] Platform:      win32
+[debug] [2026-12-17T00:01:38.825Z] Node Version:  v24.19.0
+[debug] [2026-12-17T00:01:38.825Z] Detected Agent: opencode
+[debug] [2026-12-17T00:01:38.825Z] Time:          Thu Dec 17 2026 02:01:38 GMT+0200 (שעון ישראל (חורף))
+[debug] [2026-12-17T00:01:38.825Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-17T00:01:38.832Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-17T00:01:38.833Z] > authorizing via signed-in user (eliavamor1@gmail.com)
+[debug] [2026-12-17T00:01:38.843Z] Checked if tokens are valid: true, expires at: 1797468185769
+[debug] [2026-12-17T00:01:38.844Z] Checked if tokens are valid: true, expires at: 1797468185769
+[debug] [2026-12-17T00:01:38.845Z] >>> [apiv2][query] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha [none]
+[debug] [2026-12-17T00:01:38.845Z] >>> [apiv2][body] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha {"shaHash":"69:A2:38:3B:C6:86:B4:01:14:41:23:B3:D7:6C:A6:C4:03:1B:4E:41:99:70:6F:14:A1:95:AF:B9:82:6A:B4:40","certType":"SHA_256"}
+[debug] [2026-12-17T00:01:39.713Z] <<< [apiv2][status] POST https://firebase.googleapis.com/v1beta1/projects/notflix1233/androidApps/1:615285327:android:ec85461941a6b97bbaa03a/sha 200

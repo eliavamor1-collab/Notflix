@@ -146,7 +146,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                         const NotflixMark(height: 14),
                         const SizedBox(height: 6),
                         Text(
-                          'גרסה $appVersion · ${_thousands(catalogCount)} כותרים',
+                          'גירסא ${appVersion.split('+').first}',
                           style: AppTypography.meta.copyWith(
                             color: AppColors.mutedDeep,
                             fontSize: 11,

@@ -1,18 +1,22 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
-    <!-- Full-bleed red, like the Netflix icon: nothing white around it. -->
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Black plate with the red ribbon N, like the Netflix icon. -->
+    <path
+        android:fillColor="#0B0B0B"
+        android:pathData="M0,0 H108 V108 H0 Z" />
+    <!-- The ribbon: left leg, full-height diagonal, right leg. -->
     <path
         android:fillColor="#E50914"
-        android:pathData="M0,0 H48 V48 H0 Z" />
-    <!-- The folded N: left leg, ribbon diagonal, right leg. -->
+        android:pathData="M25,13 H42 L66,77 V13 H83 V95 H66 L42,31 V95 H25 Z" />
+    <!-- Fold where the diagonal tucks behind the right leg. -->
     <path
-        android:fillColor="#0A0A0A"
-        android:pathData="M11,8 L19.5,8 L28.5,26 L28.5,8 L37,8 L37,40 L28.5,40 L19.5,22 L19.5,40 L11,40 Z" />
-    <!-- The fold at the foot of the right leg. -->
+        android:fillColor="#A50D13"
+        android:pathData="M66,77 L83,95 L66,95 Z" />
+    <!-- Fold at the top of the left leg. -->
     <path
-        android:fillColor="#0A0A0A"
-        android:pathData="M28.5,33 L37,40 L28.5,40 Z" />
+        android:fillColor="#A50D13"
+        android:pathData="M25,13 L42,13 L42,31 Z" />
 </vector>

@@ -2,4 +2,4 @@
 ///
 /// Keep [appVersion] in sync with `version:` in `pubspec.yaml`.
 const String appName = 'Notflix';
-const String appVersion = '3.5.0+43';
+const String appVersion = '3.7.0+45';

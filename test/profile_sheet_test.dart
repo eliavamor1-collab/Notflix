@@ -92,7 +92,7 @@ void main() {
   testWidgets('shows the version footer', (tester) async {
     await pumpSheet(tester);
 
-    expect(find.textContaining('גרסה'), findsOneWidget);
+    expect(find.textContaining('גירסא'), findsOneWidget);
   });
 
   testWidgets('shows the signed-in account in the header', (tester) async {
