@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../services/google_auth_service.dart';
@@ -145,37 +144,7 @@ class _IntroGateState extends State<IntroGate> {
   /// release exists. Offline (or no releases) simply means no dialog.
   Future<void> _checkForUpdate() async {
     unawaited(UpdateService.clearDownloadedApk());
-    final update = await UpdateService.check();
-    if (!mounted || update == null) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.85),
-      builder: (dialogContext) => UpdateDialog(
-        update: update,
-        onUpdate: () => _openUpdate(dialogContext, update),
-      ),
-    );
-  }
-
-  Future<void> _openUpdate(
-    BuildContext dialogContext,
-    UpdateInfo update,
-  ) async {
-    final uri = Uri.tryParse(update.downloadUrl);
-    if (uri == null) return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      return;
-    }
-    // Installing the APK restarts the app; if it is somehow already the new
-    // version, let the user through without a restart.
-    final installed = await UpdateService.installedVersion();
-    if (!dialogContext.mounted) return;
-    if (UpdateService.compareVersions(installed, update.latestVersion) >= 0) {
-      Navigator.of(dialogContext).pop();
-    }
+    await showUpdateIfAvailable(context);
   }
 
   Future<void> _playLoop() async {

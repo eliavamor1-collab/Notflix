@@ -12,6 +12,7 @@ import '../widgets/catalog_sections.dart';
 import '../widgets/hero_billboard.dart';
 import '../widgets/notflix_logo.dart';
 import '../widgets/skeleton.dart';
+import '../widgets/update_dialog.dart';
 import 'browse_screen.dart';
 import 'my_list_screen.dart';
 import 'player_screen.dart';
@@ -367,7 +368,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final sectionCount = _homeSectionCount(recent, favorites);
 
     return RefreshIndicator(
-      onRefresh: () => _loadCatalog(forceReload: true, showSkeleton: false),
+      onRefresh: () async {
+        await _loadCatalog(forceReload: true, showSkeleton: false);
+        // A pull on the home page also looks for a published update.
+        if (mounted) await showUpdateIfAvailable(context);
+      },
       color: AppColors.red,
       backgroundColor: AppColors.surfaceRaised,
       child: CustomScrollView(

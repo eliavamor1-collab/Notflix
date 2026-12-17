@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/update_service.dart';
 import '../theme/app_theme.dart';
@@ -11,15 +12,27 @@ import '../theme/app_theme.dart';
 /// which restarts the app on the new version. "עדכן עכשיו" downloads the APK
 /// quietly, hands it to the system installer and deletes it afterwards.
 class UpdateDialog extends StatefulWidget {
-  const UpdateDialog({super.key, required this.update, required this.onUpdate});
+  const UpdateDialog({super.key, required this.update});
 
   final UpdateInfo update;
 
-  /// Fallback for releases that only link to a page instead of an APK.
-  final VoidCallback onUpdate;
-
   @override
   State<UpdateDialog> createState() => _UpdateDialogState();
+}
+
+/// Shows the blocking update dialog when GitHub has a newer release.
+///
+/// Called after the intro and whenever the home page is refreshed, so a
+/// published version is picked up without restarting the app.
+Future<void> showUpdateIfAvailable(BuildContext context) async {
+  final update = await UpdateService.check();
+  if (!context.mounted || update == null) return;
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.85),
+    builder: (dialogContext) => UpdateDialog(update: update),
+  );
 }
 
 class _UpdateDialogState extends State<UpdateDialog>
@@ -56,7 +69,11 @@ class _UpdateDialogState extends State<UpdateDialog>
   Future<void> _startUpdate() async {
     if (_busy) return;
     if (!UpdateService.hasApk(widget.update)) {
-      widget.onUpdate();
+      // A page-only release: open it in the browser instead.
+      final uri = Uri.tryParse(widget.update.downloadUrl);
+      if (uri != null) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
       return;
     }
     setState(() {
