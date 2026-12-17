@@ -7,7 +7,7 @@
     <application
         android:label="Notflix"
         android:name="${applicationName}"
-        android:icon="@drawable/ic_driveflow">
+        android:icon="@drawable/ic_notflix">
         <activity
             android:name=".MainActivity"
             android:exported="true"
