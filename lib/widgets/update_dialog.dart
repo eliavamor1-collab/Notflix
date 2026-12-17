@@ -76,8 +76,14 @@ class _UpdateDialogState extends State<UpdateDialog>
       await UpdateService.installApk(file);
     } on UpdateException catch (error) {
       if (mounted) setState(() => _error = error.message);
-    } catch (_) {
-      if (mounted) setState(() => _error = 'העדכון נכשל. נסה שוב.');
+    } catch (error) {
+      // Keep the technical cause on screen: it is the only trace a user can
+      // send back when the install fails on their phone.
+      final text = error.toString();
+      if (mounted) {
+        setState(() => _error = 'העדכון נכשל: '
+            '${text.length > 90 ? text.substring(0, 90) : text}');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
