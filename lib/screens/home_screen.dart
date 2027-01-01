@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -37,6 +38,10 @@ const double _headerTopGap = 6;
 class _HomeScreenState extends State<HomeScreen> {
   List<VideoItem> _videos = const <VideoItem>[];
   List<VideoItem> _recommended = const <VideoItem>[];
+
+  /// The big top title. Picked once per app launch (not on every rebuild or
+  /// pull-to-refresh) at random from the curated "מבחר מהקטלוג" selection.
+  VideoItem? _billboardVideo;
   int _searchFocusRequest = 0;
   bool _isLoading = true;
   String? _error;
@@ -85,9 +90,16 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final videos = await VideoCatalog.loadVideos(forceReload: forceReload);
       if (!mounted) return;
+      final recommended = _buildRecommendations(videos);
+      // Roll the billboard once per launch; a catalog refresh keeps the
+      // current pick unless that title disappeared from the catalog.
+      final current = _billboardVideo;
+      if (current == null || !videos.any((v) => v.id == current.id)) {
+        _billboardVideo = _pickBillboard(recommended, videos);
+      }
       setState(() {
         _videos = videos;
-        _recommended = _buildRecommendations(videos);
+        _recommended = recommended;
         _isLoading = false;
       });
     } catch (error) {
@@ -99,6 +111,27 @@ class _HomeScreenState extends State<HomeScreen> {
         _isLoading = false;
       });
     }
+  }
+
+  /// Random hero title from the curated recommendation pool. Episodes are
+  /// excluded so the big top slot always promotes a standalone film with
+  /// artwork; falls back to any film, then to the catalog's featured title.
+  VideoItem? _pickBillboard(
+    List<VideoItem> recommended,
+    List<VideoItem> videos,
+  ) {
+    bool isFilmWithPoster(VideoItem video) =>
+        video.episodeLabel == null && video.thumbnailUrl.isNotEmpty;
+
+    final pool = recommended.where(isFilmWithPoster).toList(growable: false);
+    if (pool.isNotEmpty) {
+      return pool[Random().nextInt(pool.length)];
+    }
+    final films = videos.where(isFilmWithPoster).toList(growable: false);
+    if (films.isNotEmpty) {
+      return films[Random().nextInt(films.length)];
+    }
+    return VideoCatalog.featuredVideo;
   }
 
   /// A short, varied selection — not the entire catalog.
@@ -202,6 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
               : LinkService.buildDriveViewUrl(parsed),
           title: video.playbackTitle,
           videoId: video.id,
+          versions: video.versions,
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
@@ -355,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final library = LibraryScope.of(context);
-    final featured = VideoCatalog.featuredVideo;
+    final featured = _billboardVideo ?? VideoCatalog.featuredVideo;
     // Compute these once per build instead of once per section/sliver item.
     final recent = library.recentIds
         .map(VideoCatalog.findById)

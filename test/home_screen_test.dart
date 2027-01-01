@@ -11,13 +11,16 @@ void main() {
   });
 
   // The loading skeleton intentionally runs a repeating shimmer, so a plain
-  // pumpAndSettle can never settle while it is visible.
+  // pumpAndSettle can never settle while it is visible. Loading the catalog
+  // takes one real-async round per awaited asset, hence the loop.
   Future<void> settle(WidgetTester tester) async {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
   }
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -26,7 +29,7 @@ void main() {
     // so it falls through to the sign-in screen; sign in to reach the app.
     final continueButton = find.text('המשך');
     for (var i = 0; i < 10 && continueButton.evaluate().isEmpty; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 8000));
     }
     if (continueButton.evaluate().isNotEmpty) {
       await tester.ensureVisible(find.byType(TextField));

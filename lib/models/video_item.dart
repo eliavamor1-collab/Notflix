@@ -12,6 +12,7 @@ class VideoItem {
     this.category = 'ללא קטגוריה',
     this.year,
     this.isFeatured = false,
+    this.versions = const <VideoVersion>[],
   });
 
   /// Builds a video from a JSON map, tolerating missing optional fields.
@@ -34,6 +35,11 @@ class VideoItem {
           ? yearValue
           : int.tryParse(yearValue?.toString() ?? ''),
       isFeatured: json['featured'] == true,
+      versions: (json['versions'] as List<dynamic>? ?? const <dynamic>[])
+          .whereType<Map<String, dynamic>>()
+          .map(VideoVersion.fromJson)
+          .where((v) => v.driveLink.isNotEmpty)
+          .toList(growable: false),
     );
   }
 
@@ -56,6 +62,11 @@ class VideoItem {
   final String category;
   final int? year;
   final bool isFeatured;
+
+  /// Alternative cuts/audio versions of the same film (dubbed/subtitled
+  /// copies). The primary source is [driveLink]; these appear as switchable
+  /// sources in the player's subtitle/source sheet.
+  final List<VideoVersion> versions;
 
   /// Human-readable duration, never empty.
   String get displayDuration => duration.isEmpty ? '—' : duration;
@@ -181,5 +192,43 @@ class VideoItem {
     'category': category,
     if (year != null) 'year': year,
     if (isFeatured) 'featured': true,
+    if (versions.isNotEmpty)
+      'versions': versions.map((v) => v.toJson()).toList(),
+  };
+}
+
+/// An alternative source for one film: a different audio/cut file, optionally
+/// carrying its own external subtitle file.
+class VideoVersion {
+  const VideoVersion({
+    required this.label,
+    required this.driveLink,
+    this.duration = '',
+    this.subtitleStatus = '',
+    this.subtitleUrl = '',
+  });
+
+  factory VideoVersion.fromJson(Map<String, dynamic> json) {
+    return VideoVersion(
+      label: (json['label'] ?? 'גרסה').toString().trim(),
+      driveLink: (json['driveLink'] ?? '').toString().trim(),
+      duration: (json['duration'] ?? '').toString().trim(),
+      subtitleStatus: (json['subtitleStatus'] ?? '').toString().trim(),
+      subtitleUrl: (json['subtitleUrl'] ?? '').toString().trim(),
+    );
+  }
+
+  final String label;
+  final String driveLink;
+  final String duration;
+  final String subtitleStatus;
+  final String subtitleUrl;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'label': label,
+    'driveLink': driveLink,
+    if (duration.isNotEmpty) 'duration': duration,
+    if (subtitleStatus.isNotEmpty) 'subtitleStatus': subtitleStatus,
+    if (subtitleUrl.isNotEmpty) 'subtitleUrl': subtitleUrl,
   };
 }

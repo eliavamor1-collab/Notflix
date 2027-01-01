@@ -33,12 +33,14 @@ class HeroBillboard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
+          // The billboard frame is tall (≈3:4), so the portrait poster fits
+          // it far better than the 16:9 backdrop, which used to be cropped
+          // into an awkward zoom. Top alignment keeps faces/titles in frame.
           CatalogArtwork(
             video: video,
             fit: BoxFit.cover,
-            alignment: Alignment.center,
-            cacheWidth: 1200,
-            useBackdrop: true,
+            alignment: Alignment.topCenter,
+            cacheWidth: 1000,
             fallback: const ColoredBox(color: AppColors.surface),
           ),
           const DecoratedBox(

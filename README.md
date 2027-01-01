@@ -7,7 +7,7 @@
 ## ✨ מה יש באפליקציה
 
 - 🎞️ **בילבורד ראשי** - סרטון מומלץ עם רקע מלא, כפתור נגן ופרטי כותר.
-- 📚 **שורות קטלוג** - 4,833 כותרים ב־81 קטגוריות (אוסף א'-ב' מורחב, כל תיקיות הדרייב של הסדרות והסרטים ו־244 פרקי "אהבה אפלה"), "מבחר מהקטלוג", "מובילי האוסף" ו"נצפה לאחרונה".
+- 📚 **שורות קטלוג** - 4,799 כותרים: 173 סרטים ב-25 מדפים ו-4,626 פרקי סדרות ב-67 מדפים (88 קטגוריות ייחודיות), "מבחר מהקטלוג", "מובילי האוסף" ו"נצפה לאחרונה".
 - 🔎 **חיפוש חי** - חיפוש לפי שם, קטגוריה, תיאור או שנה, כולל מסך תוצאות והודעות "לא נמצא".
 - 🔖 **הרשימה שלי** - שמירה והסרה של כותרים, עם שמירה מקומית בין הפעלות.
 - 🕘 **נצפו לאחרונה** - נשמר אוטומטית בעת הפעלת סרטון.
@@ -43,12 +43,29 @@ flutter test
 flutter run
 ```
 
+## 🛠️ עורך הקטלוג (HTML מקומי)
+
+בתיקייה [`catalog-editor/`](catalog-editor/) נמצא עורך גרפי עצמאי בקובץ HTML אחד + שרת Node קטן
+(ללא תלות חיצונית). הוא הדרך המומלצת לערוך את `content/movies.json` ו-`content/series.json`:
+כרטיסים/טבלה, חיפוש וסינון, עריכת מגירה, משיכת משך אמיתי מ-Drive, גיבויים אוטומטיים ושחזור.
+
+```bash
+cd catalog-editor
+./start-editor.bat        # או: node server.mjs
+# פותח את http://127.0.0.1:4173/
+```
+
+העורך מזהה אוטומטית את `../content`; הגיבויים נשמרים ב-`catalog-editor/backups/` (מנוטרים ב-`.gitignore`
+ומכילים את הקטלוג הפרטי עם קישורי Drive). ראה [`catalog-editor/README.md`](catalog-editor/README.md).
+
 ## 🗂️ הוספת סרטונים
 
+הדרך המומלצת היא דרך [עורך הקטלוג](#-עורך-הקטלוג-html-מקומי). לעריכה ידנית:
+
 1. העלה את הסרטון ל-Google Drive ושתף אותו (Anyone with the link) והעתק את הקישור.
-2. השג קישור לתמונת כריכה (`thumbnailUrl`). כל 4,833 הכותרים בקטלוג מזרימים את התמונות
+2. השג קישור לתמונת כריכה (`thumbnailUrl`). כל הכותרים בקטלוג מזרימים את התמונות
    שלהם מהאינטרנט — אין תלות בקבצים מקומיים.
-3. הוסף רשומה ל-`content/videos.json`:
+3. הוסף רשומה ל-`content/movies.json` (סרטים) או ל-`content/series.json` (פרקי סדרות):
 
 ```json
 {
@@ -81,8 +98,11 @@ flutter run
 | `year` | ❌ | שנה (מספר) |
 | `featured` | ❌ | `true` יציג את הכותר בבילבורד |
 
-> הקובץ נטען מהאפליקציה כ-asset, לכן אחרי עריכת `videos.json` יש להריץ מחדש את האפליקציה.
+> הקטלוג נטען מהאפליקציה כ-asset (`content/movies.json` + `content/series.json` רשומים ב-`pubspec.yaml`),
+> לכן אחרי עריכת הקבצים יש לעשות `R` (hot restart) או להריץ מחדש את האפליקציה.
 > בתפריט הפרופיל אפשר "לנקות מטמון תמונות" כדי לשחרר זיכרון ולטעון מחדש את הכרזות.
+>
+> רשומות סדרה זהות למבנה הסרט למעט `duration` — פרקי סדרה **לא** כוללים משך (העורך והבדיקות אוכפים זאת).
 
 ## 💬 כתוביות
 
@@ -113,16 +133,25 @@ flutter run
 ## 🧱 מבנה הפרויקט
 
 ```
-notflix-drive/
+Notflix/
 ├── content/
-│   └── videos.json                  # מקור הנתונים היחיד
+│   ├── movies.json                  # 173 סרטים (קטלוג פרטי, לא ב-Git)
+│   ├── series.json                  # 4,626 פרקי סדרות (קטלוג פרטי, לא ב-Git)
+│   └── subtitles.json               # מניפסט כתוביות (פרטי)
+├── catalog-editor/                  # עורך קטלוג HTML+Node מקומי (גיבויים בתיקייה פרטית)
+│   ├── editor.html
+│   ├── server.mjs
+│   ├── start-editor.bat
+│   ├── backups/                     # גיבויים אוטומטיים (מנוטר ב-.gitignore)
+│   └── private/                     # חומרי שחזור/ארכיון פרטיים (מנוטר ב-.gitignore)
 ├── lib/
 │   ├── main.dart                    # אתחול, RTL, ערכת נושא ו-LibraryScope
 │   ├── models/video_item.dart       # מודל + פרסור JSON
 │   ├── services/
 │   │   ├── video_catalog.dart       # טעינה, חיפוש וקטגוריות
 │   │   ├── library_controller.dart  # מועדפים + נצפו לאחרונה (SharedPreferences)
-│   │   ├── drive_link_service.dart  # פרסור קישורי Drive / gdplayer
+│   │   ├── link_service.dart        # פרסור קישורי Drive / gdplayer
+│   │   ├── subtitle_service.dart    # הורדת/המרת כתוביות והזרקה לנגן
 │   │   └── gdplayer_service.dart    # יצירת קישור צפייה מ-Drive בזמן אמת
 │   ├── screens/
 │   │   ├── home_screen.dart         # מעטפת האפליקציה והבילבורד
@@ -133,13 +162,14 @@ notflix-drive/
 │   │   └── player_screen.dart       # נגן WebView
 │   ├── widgets/                     # כרטיסים, שורות, תמונות (מקומיות/אינטרנט), סקלטון ולוגו
 │   └── theme/app_theme.dart         # צבעים, טיפוגרפיה ו-Material 3
-└── test/                            # בדיקות ליחידות הליבה
+├── tool/                            # כלי תחזוקה (מילוי משכים, ביקורת קטלוג)
+└── test/                            # בדיקות יחידה + בדיקות תקינות קטלוג
 ```
 
 ## 🎨 התאמה אישית
 
 - **צבעים וטיפוגרפיה:** `lib/theme/app_theme.dart`
-- **תוכן:** `content/videos.json`
+- **תוכן:** `content/movies.json` + `content/series.json` (או דרך `catalog-editor/`)
 - **שם האפליקציה:** `android/app/src/main/AndroidManifest.xml`
 - **אייקון ומסך פתיחה:** `android/app/src/main/res/`
 
@@ -153,17 +183,16 @@ notflix-drive/
 
 **Notflix** - הספרייה שלך. הקולנוע שלך. 🍿
 
-## התחלה מהירה
+## התחלה מהירה (תזכורת)
 
 ```bash
 flutter pub get
-cp content/videos.example.json content/videos.json
-cp content/subtitles.example.json content/subtitles.json
 flutter run
 ```
 
-- `content/videos.json` הוא הקטלוג: כל כותר עם קישור Drive, כרזה, תיאור וקטגוריה. הקובץ האמיתי לא נכנס למאגר (הוא מכיל קישורים פרטיים), רק הדוגמה.
-- `content/subtitles.json` ממפה מזהה כותר לכתוביות (קובץ SRT/כתובית צרובה ב-Drive).
+- הקטלוג האמיתי הוא `content/movies.json` (סרטים) ו-`content/series.json` (סדרות); שניהם לא נכנסים למאגר (מכילים קישורי Drive פרטיים). `content/videos.example.json` היא דוגמת מבנה ישנה לקובץ מאוחד.
+- `content/subtitles.json` ממפה מזהה כותר לכתוביות (קובץ SRT/כתובית צרובה ב-Drive); קיימת גם `subtitles.example.json`.
+- לעריכת הקטלוג בצורה גרפית: `catalog-editor/start-editor.bat`.
 - קליפי הפתיח (`assets/intro/*.mp4`) גם הם לא במאגר; הוסף אותם לתיקייה כדי שהפתיח יעבוד.
 
 ## עדכונים (GitHub Releases)

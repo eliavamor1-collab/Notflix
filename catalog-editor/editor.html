@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עורך הקטלוג · סרטים וסדרות</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+  :root {
+    --bg: #0a0c11;
+    --panel: #141821;
+    --panel-2: #1a1f2b;
+    --panel-3: #232a3a;
+    --line: rgba(255, 255, 255, .085);
+    --line-strong: rgba(255, 255, 255, .17);
+    --text: #f2f4f8;
+    --muted: #9aa4b5;
+    --faint: #6e7789;
+    --accent: #ff4757;
+    --accent-2: #ff6b6b;
+    --accent-soft: rgba(255, 71, 87, .14);
+    --amber: #ffb020;
+    --amber-soft: rgba(255, 176, 32, .14);
+    --green: #2ecc8f;
+    --green-soft: rgba(46, 204, 143, .14);
+    --blue: #5aa9ff;
+    --blue-soft: rgba(90, 169, 255, .14);
+    --danger: #ff5c5c;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .55);
+    --font: "Segoe UI", "Rubik", "Helvetica Neue", Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(1100px 520px at 88% -12%, rgba(255, 71, 87, .16), transparent 62%),
+      radial-gradient(900px 500px at 0% 0%, rgba(90, 169, 255, .08), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.no-scroll { overflow: hidden; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--blue); }
+  ::selection { background: rgba(255, 71, 87, .35); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 20px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .25); background-clip: padding-box; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 14px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); font-weight: 600; font-size: 13.5px; white-space: nowrap;
+    transition: background .15s, border-color .15s, transform .1s, opacity .15s;
+  }
+  .btn:hover { background: var(--panel-3); border-color: var(--line-strong); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #e03547); border-color: transparent; color: #fff; box-shadow: 0 6px 20px rgba(255, 71, 87, .28); }
+  .btn.primary:hover { background: linear-gradient(135deg, var(--accent-2), #e83b4e); }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { background: rgba(255, 92, 92, .12); border-color: rgba(255, 92, 92, .4); }
+  .btn.danger-solid { background: #d93636; border-color: transparent; color: #fff; }
+  .btn.danger-solid:hover { background: #ef4444; }
+  .btn.ghost { background: transparent; }
+  .btn.ghost:hover { background: rgba(255, 255, 255, .06); }
+  .btn.small { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn.pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 6px 20px rgba(255, 71, 87, .25); } 50% { box-shadow: 0 6px 30px rgba(255, 71, 87, .6); } }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 10px 22px;
+    background: rgba(10, 12, 17, .84);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+  .brand .clap { font-size: 22px; line-height: 1; }
+  .brand small { font-size: 11px; font-weight: 700; color: var(--accent-2); background: var(--accent-soft); border: 1px solid rgba(255, 71, 87, .3); padding: 2px 8px; border-radius: 999px; margin-inline-start: 2px; }
+  .tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); padding: 4px; border-radius: 12px; }
+  .tab-btn { border: 0; background: transparent; color: var(--muted); padding: 6px 16px; border-radius: 9px; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; transition: all .15s; }
+  .tab-btn .count { font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .07); padding: 1px 7px; border-radius: 999px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgba(255, 71, 87, .32); }
+  .tab-btn.active .count { background: rgba(255, 255, 255, .22); color: #fff; }
+  .topbar .spacer { flex: 1; }
+  .dirty-pill {
+    height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--faint); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  .dirty-pill.clean { cursor: default; }
+  .dirty-pill.dirty { color: var(--amber); border-color: rgba(255, 176, 32, .45); background: var(--amber-soft); cursor: pointer; }
+  .dirty-pill.dirty:hover { background: rgba(255, 176, 32, .22); }
+  .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 16px 22px 4px;
+  }
+  .searchbox { position: relative; flex: 1 1 280px; max-width: 460px; }
+  .searchbox input {
+    width: 100%; height: 38px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--panel); padding: 0 38px 0 34px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .searchbox input::placeholder { color: var(--faint); }
+  .searchbox input:focus { border-color: rgba(255, 71, 87, .55); box-shadow: 0 0 0 3px rgba(255, 71, 87, .13); }
+  .searchbox .search-ico { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 15px; pointer-events: none; }
+  .searchbox kbd {
+    position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%);
+    font-family: inherit; font-size: 11px; color: var(--faint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; background: var(--panel-2);
+  }
+  .searchbox .clear-btn { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: var(--muted); display: none; align-items: center; justify-content: center; font-size: 12px; }
+  .searchbox .clear-btn.show { display: inline-flex; }
+  .searchbox input:not(:placeholder-shown) ~ .clear-btn { display: inline-flex; }
+  .searchbox input:not(:placeholder-shown) ~ kbd { display: none; }
+  select.control {
+    height: 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel);
+    padding: 0 30px 0 10px; outline: none; cursor: pointer; max-width: 220px;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239aa4b5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: left 11px center;
+  }
+  select.control:focus { border-color: rgba(255, 71, 87, .55); }
+  select.control option { background: #141821; color: var(--text); }
+  .view-toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 3px; height: 38px; }
+  .view-toggle button { border: 0; background: transparent; color: var(--muted); padding: 0 11px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .view-toggle button.active { background: var(--panel-3); color: var(--text); }
+  .toolbar .spacer { flex: 1; }
+
+  /* ---------- Stats bar ---------- */
+  .statsbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 22px 6px; font-size: 12.5px; color: var(--muted); min-height: 42px;
+  }
+  .statsbar .shown { font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+  .stat-chip {
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    height: 27px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+  }
+  .stat-chip b { font-variant-numeric: tabular-nums; font-weight: 800; }
+  .stat-chip.warn { color: var(--amber); border-color: rgba(255, 176, 32, .28); background: rgba(255, 176, 32, .06); }
+  .stat-chip.danger { color: #ff8080; border-color: rgba(255, 92, 92, .32); background: rgba(255, 92, 92, .07); }
+  .stat-chip:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .06); }
+  .stat-chip.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); box-shadow: 0 0 0 2px rgba(255, 176, 32, .15); }
+  .stat-chip.danger.active { background: rgba(255, 92, 92, .18); border-color: var(--danger); color: #ff8f8f; box-shadow: 0 0 0 2px rgba(255, 92, 92, .15); }
+  .statsbar .all-good { color: var(--green); font-weight: 600; }
+  .probe-box { margin-inline-start: auto; display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 12.5px; }
+  .probe-bar { width: 130px; height: 6px; background: rgba(255, 255, 255, .1); border-radius: 999px; overflow: hidden; }
+  .probe-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: 999px; transition: width .2s; }
+
+  /* ---------- Workspace ---------- */
+  .workspace { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 4px 22px 10px; align-items: start; }
+  .workspace.has-cats { grid-template-columns: 216px minmax(0, 1fr); }
+  .cat-pane {
+    position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px;
+  }
+  .cat-pane h4 { margin: 6px 8px 8px; font-size: 11.5px; letter-spacing: .4px; color: var(--faint); font-weight: 700; text-transform: uppercase; }
+  .cat-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 0; background: transparent; color: var(--muted); text-align: right;
+    padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; margin-bottom: 2px;
+  }
+  .cat-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-item .n { font-size: 11px; font-weight: 700; color: var(--faint); background: rgba(255, 255, 255, .06); padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .cat-item:hover { background: rgba(255, 255, 255, .055); color: var(--text); }
+  .cat-item.active { background: var(--accent-soft); color: #ff8a94; }
+  .cat-item.active .n { background: rgba(255, 71, 87, .25); color: #ffb3b9; }
+  .content-col { min-width: 0; }
+
+  /* ---------- Cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    cursor: pointer; outline: none; display: flex; flex-direction: column;
+    transition: transform .16s ease, border-color .16s, box-shadow .16s; animation: fadeUp .22s ease both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: rgba(255, 71, 87, .45); box-shadow: 0 14px 34px rgba(0, 0, 0, .42); }
+  .poster { position: relative; aspect-ratio: 2 / 3; background: linear-gradient(150deg, #232a3a, #151a25 55%, #1d2330); overflow: hidden; }
+  .poster-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: rgba(255, 255, 255, .1); user-select: none; }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .poster::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 46%; background: linear-gradient(to top, rgba(5, 7, 11, .92), transparent); pointer-events: none; }
+  .badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 2; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(8, 10, 15, .78); color: #fff; backdrop-filter: blur(6px); }
+  .badge.gold { color: #ffd166; border: 1px solid rgba(255, 209, 102, .35); }
+  .poster-foot { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 9px; font-size: 11.5px; font-weight: 700; color: #e7ebf3; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); direction: ltr; }
+  .poster-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .poster-foot span:last-child { max-width: 66%; }
+  .card-info { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .card-info h3 { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
+  .card-cat { font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .chip.warn { color: var(--amber); background: var(--amber-soft); border: 1px solid rgba(255, 176, 32, .25); }
+  .chip.bad { color: #ff8f8f; background: rgba(255, 92, 92, .13); border: 1px solid rgba(255, 92, 92, .3); }
+  .chip.ok { color: var(--green); background: var(--green-soft); }
+  .chip.info { color: #7db4ff; background: rgba(88, 150, 255, .13); border: 1px solid rgba(88, 150, 255, .28); }
+  .chip.neutral { color: var(--muted); background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+
+  /* ---------- Table ---------- */
+  .table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: auto; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.tbl th { text-align: right; font-size: 11.5px; letter-spacing: .2px; color: var(--faint); font-weight: 700; padding: 11px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; background: rgba(255, 255, 255, .02); position: sticky; top: 0; backdrop-filter: blur(8px); }
+  table.tbl td { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, .05); vertical-align: middle; }
+  table.tbl tr:last-child td { border-bottom: 0; }
+  table.tbl tbody tr { cursor: pointer; transition: background .12s; }
+  table.tbl tbody tr:hover { background: rgba(255, 255, 255, .04); }
+  .t-poster { width: 44px; }
+  .mini-poster { position: relative; width: 34px; height: 50px; border-radius: 6px; overflow: hidden; background: linear-gradient(150deg, #232a3a, #151a25); display: flex; align-items: center; justify-content: center; font-weight: 800; color: rgba(255, 255, 255, .25); font-size: 14px; }
+  .mini-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .t-id { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
+  .t-title { min-width: 200px; max-width: 380px; }
+  .t-title strong { font-weight: 700; }
+  .t-desc { color: var(--faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+  .t-dur { font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; text-align: right; }
+  .star { color: #ffd166; }
+  .t-actions { white-space: nowrap; text-align: left; }
+  .mini-btn { height: 27px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; margin-inline-start: 4px; }
+  .mini-btn:hover { background: rgba(255, 255, 255, .08); color: var(--text); }
+  .mini-btn.danger:hover { color: var(--danger); border-color: rgba(255, 92, 92, .4); background: rgba(255, 92, 92, .1); }
+
+  /* ---------- Pager / footer ---------- */
+  .pager { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 18px 0 6px; color: var(--muted); font-size: 13px; }
+  .pager button { height: 34px; min-width: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-weight: 600; }
+  .pager button:hover:not(:disabled) { background: var(--panel-3); }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .pager .page-info { padding: 0 8px; font-variant-numeric: tabular-nums; }
+  .pager input { width: 56px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); text-align: center; outline: none; }
+  .pager input:focus { border-color: rgba(255, 71, 87, .55); }
+  .footer-note { text-align: center; color: var(--faint); font-size: 11.5px; padding: 8px 22px 26px; direction: ltr; }
+  .footer-note b { color: var(--muted); font-weight: 600; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+  .empty .big { font-size: 40px; margin-bottom: 10px; }
+  .empty h3 { margin: 0 0 6px; color: var(--text); font-size: 16px; }
+
+  /* ---------- Drawer ---------- */
+  #overlay { position: fixed; inset: 0; background: rgba(4, 6, 10, .62); backdrop-filter: blur(2px); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #overlay.show { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; height: 100dvh; width: min(560px, 100vw); z-index: 60;
+    background: var(--panel); border-inline-end: 1px solid var(--line);
+    box-shadow: 24px 0 70px rgba(0, 0, 0, .55);
+    display: flex; flex-direction: column;
+    transform: translateX(-104%); transition: transform .24s cubic-bezier(.2, .8, .2, 1); visibility: hidden;
+  }
+  .drawer.open { transform: translateX(0); visibility: visible; }
+  .drawer-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.3; word-break: break-word; }
+  .drawer-head .sub { margin-top: 3px; font-size: 12px; color: var(--faint); }
+  .drawer-head .sub .new-tag { color: var(--green); font-weight: 700; }
+  .drawer-close { margin-inline-start: auto; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+  .drawer-close:hover { background: var(--panel-3); color: var(--text); }
+  .drawer-body { overflow: auto; padding: 16px 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .drawer-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); background: rgba(10, 12, 17, .55); flex-wrap: wrap; }
+  .drawer-foot .spacer { flex: 1; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .field label .hint { font-weight: 500; color: var(--faint); font-size: 11.5px; }
+  .field input[type="text"], .field input[type="number"], .field textarea {
+    width: 100%; background: #0d1016; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 9px 11px; outline: none; transition: border-color .15s, box-shadow .15s; color: var(--text);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: rgba(255, 71, 87, .55); box-shadow: 0 0 0 3px rgba(255, 71, 87, .12); }
+  .field input.invalid, .field textarea.invalid { border-color: rgba(255, 92, 92, .65); }
+  .field select {
+    width: 100%; background: #0d1016; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 9px 11px; outline: none; color: var(--text); cursor: pointer;
+  }
+  .field select option { background: #12151d; color: var(--text); }
+  .field textarea { resize: vertical; min-height: 92px; line-height: 1.55; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-row.three { grid-template-columns: 1.2fr 1fr .8fr; }
+  .input-group { display: flex; gap: 6px; }
+  .input-group input { flex: 1; min-width: 0; }
+  .input-group .btn { flex-shrink: 0; }
+  .input-group .btn.icon { padding: 0 10px; }
+  .version-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.025); margin-bottom: 8px; }
+  .version-head { display: flex; gap: 6px; align-items: center; }
+  .version-head input { flex: 1; min-width: 0; font-weight: 800; }
+  .version-card input, .version-card select { width: 100%; background: #0d1016; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; color: var(--text); font-size: 12.5px; }
+  .version-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .version-card .mini-btn { white-space: nowrap; }
+  .versions-empty { font-size: 12px; color: var(--faint); padding: 2px 0 6px; }
+  .field-hint { font-size: 11.5px; color: var(--faint); min-height: 15px; line-height: 1.35; word-break: break-word; }
+  .field-hint.ok { color: var(--green); }
+  .field-hint.warn { color: var(--amber); }
+  .field-hint.bad { color: #ff8f8f; }
+  .check-row { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 2px 0; }
+  .check-row input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+  .media-strip { display: flex; gap: 12px; align-items: stretch; }
+  .media-prev { position: relative; border-radius: 11px; overflow: hidden; background: linear-gradient(150deg, #232a3a, #151a25); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .14); font-weight: 800; flex-shrink: 0; }
+  .media-prev.poster-prev { width: 96px; aspect-ratio: 2 / 3; font-size: 30px; }
+  .media-prev.backdrop-prev { flex: 1; aspect-ratio: 16 / 9; font-size: 13px; }
+  .media-prev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media-prev span { z-index: 1; }
+  .issues-box { border-radius: 11px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+  .issues-box.bad { background: rgba(255, 92, 92, .1); border: 1px solid rgba(255, 92, 92, .3); color: #ff9d9d; }
+  .issues-box.ok { background: var(--green-soft); border: 1px solid rgba(46, 204, 143, .25); color: #7fe3bd; }
+  .issues-box .line { display: flex; align-items: center; gap: 6px; }
+
+  /* ---------- Dialogs ---------- */
+  dialog.modal {
+    border: 1px solid var(--line-strong); border-radius: 18px; background: var(--panel); color: var(--text);
+    padding: 0; width: min(560px, calc(100vw - 32px)); max-height: min(82vh, 720px); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  dialog.modal[open] { display: flex; flex-direction: column; animation: popIn .18s ease; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+  dialog.modal::backdrop { background: rgba(4, 6, 10, .68); backdrop-filter: blur(3px); }
+  .modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-head .x { margin-inline-start: auto; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--muted); }
+  .modal-head .x:hover { background: var(--panel-3); color: var(--text); }
+  .modal-body { padding: 16px 20px; overflow: auto; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .modal-body p { margin: 0 0 8px; }
+  .modal-body strong { color: var(--text); }
+  .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+  .change-list, .backup-list { display: flex; flex-direction: column; gap: 7px; }
+  .change-row, .backup-row { display: flex; align-items: center; gap: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; }
+  .change-row .ic { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .change-row .ic.added { background: var(--green-soft); color: var(--green); }
+  .change-row .ic.changed { background: var(--amber-soft); color: var(--amber); }
+  .change-row .ic.removed { background: rgba(255, 92, 92, .14); color: #ff8f8f; }
+  .change-row .txt { flex: 1; min-width: 0; }
+  .change-row .ttl { color: var(--text); font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .change-row .flds { color: var(--faint); font-size: 11.5px; }
+  .backup-row .txt { flex: 1; min-width: 0; }
+  .backup-row .ttl { color: var(--text); font-weight: 700; font-size: 13px; }
+  .backup-row .meta { color: var(--faint); font-size: 11.5px; }
+  .error-list { margin: 8px 0 0; padding-inline-start: 18px; color: #ff9d9d; font-size: 13px; }
+  .error-list li { margin-bottom: 4px; word-break: break-word; }
+
+  /* ---------- Toasts ---------- */
+  #toasts { position: fixed; bottom: 22px; inset-inline-start: 50%; transform: translateX(50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: min(560px, calc(100vw - 24px)); }
+  .toast {
+    pointer-events: auto; max-width: 100%; padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+    background: #1c2230; border: 1px solid var(--line-strong); box-shadow: 0 14px 40px rgba(0, 0, 0, .5); color: var(--text);
+    animation: toastIn .22s ease; word-break: break-word;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .toast.success { border-color: rgba(46, 204, 143, .45); }
+  .toast.success::before { content: "✓ "; color: var(--green); }
+  .toast.error { border-color: rgba(255, 92, 92, .55); }
+  .toast.error::before { content: "✕ "; color: var(--danger); }
+  .toast.info::before { content: "ℹ "; color: var(--blue); }
+  .toast.leaving { opacity: 0; transform: translateY(8px); transition: all .25s; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    .topbar { padding: 9px 14px; gap: 8px 10px; }
+    .brand { font-size: 15px; }
+    .brand small { display: none; }
+    .toolbar { padding: 12px 14px 4px; }
+    .statsbar { padding: 8px 14px 4px; }
+    .workspace { padding: 4px 14px 10px; }
+    .workspace.has-cats { grid-template-columns: 1fr; }
+    .cat-pane { position: static; max-height: none; display: flex; gap: 5px; overflow-x: auto; padding: 7px; border-radius: 12px; }
+    .cat-pane h4 { display: none; }
+    .cat-item { width: auto; flex-shrink: 0; margin: 0; padding: 6px 11px; background: rgba(255, 255, 255, .03); }
+    .cat-item span:first-child { max-width: 150px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 11px; }
+    .card-info h3 { font-size: 12.5px; }
+    .drawer { width: 100vw; border: 0; }
+    .field-row, .field-row.three { grid-template-columns: 1fr; }
+    .probe-box { margin-inline-start: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="clap">🎬</span> עורך הקטלוג <small>Notflix</small></div>
+  <nav class="tabs" aria-label="סוג תוכן">
+    <button class="tab-btn active" data-tab="movies">סרטים <span class="count" id="tabCountMovies">0</span></button>
+    <button class="tab-btn" data-tab="series">סדרות <span class="count" id="tabCountSeries">0</span></button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="dirty-pill clean" id="dirtyPill" title="שינויים שלא נשמרו"><span class="dirty-dot"></span><span id="dirtyText">אין שינויים</span></button>
+  <button class="btn ghost" id="btnBackups" title="גיבויים ושחזור">🕘 גיבויים</button>
+  <button class="btn ghost" id="btnReload" title="טען מחדש מהקבצים">↻ טען מחדש</button>
+  <button class="btn primary" id="btnSave" title="שמירה לקבצים (Ctrl+S)">💾 שמור</button>
+</header>
+
+<section class="toolbar">
+  <div class="searchbox">
+    <span class="search-ico">🔍</span>
+    <input id="search" type="text" placeholder="חיפוש לפי שם, תיאור, קטגוריה, מזהה או שנה…" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </div>
+  <select class="control" id="filterSelect" title="סינון לפי חוסרים">
+    <option value="all">הכל</option>
+    <option value="missingAny">חסר משהו</option>
+    <option value="noYear">חסר שנה</option>
+    <option value="noDesc">חסר תיאור</option>
+    <option value="noPoster">חסר פוסטר</option>
+    <option value="noDuration">חסר משך</option>
+    <option value="durationIssue" id="filterDurationIssue">משך שגוי</option>
+    <option value="noLink">אין קישור Drive</option>
+    <option value="featured">מומלצים ★</option>
+    <option value="subMissing">כתוביות: לא הוגדר</option>
+    <option value="subExternal">כתוביות: קובץ חיצוני</option>
+    <option value="subEmbedded">כתוביות: מובנות</option>
+    <option value="subNone">כתוביות: ללא</option>
+  </select>
+  <select class="control" id="categorySelect" title="סינון לפי קטגוריה"></select>
+  <select class="control" id="sortSelect" title="מיון">
+    <option value="default">סדר מקורי</option>
+    <option value="title">שם (א׳–ת׳)</option>
+    <option value="yearDesc">שנה (חדש → ישן)</option>
+    <option value="yearAsc">שנה (ישן → חדש)</option>
+    <option value="category">קטגוריה</option>
+    <option value="id">מזהה</option>
+  </select>
+  <div class="view-toggle" role="group" aria-label="תצוגה">
+    <button data-view="cards" class="active" title="תצוגת כרטיסים">▦ כרטיסים</button>
+    <button data-view="table" title="תצוגת טבלה">☰ טבלה</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnProbe">⏱ מלא משכים מ-Drive</button>
+  <button class="btn" id="btnBulkSub" title="הגדרת סטטוס כתוביות לכל הפריטים בתצוגה המסוננת (שימושי לכל פרקי סדרה)">💬 כתוביות לקבוצה</button>
+  <button class="btn primary" id="btnAdd">+ סרט חדש</button>
+</section>
+
+<section class="statsbar" id="statsbar"></section>
+
+<main class="workspace" id="workspace">
+  <aside class="cat-pane" id="catPane" hidden></aside>
+  <div class="content-col">
+    <div id="content"></div>
+    <div class="pager" id="pager"></div>
+  </div>
+</main>
+
+<div class="footer-note" id="footerNote"></div>
+
+<div id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="עריכת פריט">
+  <header class="drawer-head">
+    <div style="min-width:0">
+      <h2 id="dTitle"></h2>
+      <div class="sub" id="dSub"></div>
+    </div>
+    <button class="drawer-close" id="dClose" title="סגור (Esc)">✕</button>
+  </header>
+  <div class="drawer-body" id="dBody"></div>
+  <footer class="drawer-foot">
+    <button class="btn small danger" id="dDelete" title="מחק פריט">🗑 מחק</button>
+    <button class="btn small" id="dDuplicate" title="צור עותק עם מזהה חדש">⧉ שכפל</button>
+    <span class="spacer"></span>
+    <button class="btn small" id="dRevert" title="החזר את הפריט למצב שנשמר בקבצים">↺ בטל שינוי בפריט</button>
+    <button class="btn small primary" id="dDone">סיום</button>
+  </footer>
+</aside>
+<datalist id="catSuggestions"></datalist>
+
+<!-- Confirm dialog -->
+<dialog class="modal" id="dlgConfirm" style="width:min(430px, calc(100vw - 32px))">
+  <form method="dialog">
+    <div class="modal-head"><h3 id="cfTitle">אישור</h3></div>
+    <div class="modal-body"><p id="cfBody"></p></div>
+    <div class="modal-foot">
+      <button class="btn" value="cancel" id="cfCancel">ביטול</button>
+      <button class="btn primary" value="ok" id="cfOk">אישור</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bulk subtitle status dialog -->
+<dialog class="modal" id="dlgSubBulk" style="width:min(520px, calc(100vw - 32px))">
+  <div class="modal-head"><h3>💬 הגדרת כתוביות לקבוצה</h3><button class="x" data-close-dialog="dlgSubBulk">✕</button></div>
+  <div class="modal-body">
+    <p id="subBulkScope" style="font-weight:700;color:var(--text)"></p>
+    <p>הסטטוס יוחל על כל הפריטים שמוצגים כרגע (קטגוריה + סינון + חיפוש). לפרקי סדרה כל הפרקים מקבלים את אותו הסטטוס — כדאי לבחור קודם את הסדרה בסרגל הצד. קישור לקובץ כתוביות חיצוני מוגדר לכל פריט בנפרד דרך מגירת העריכה.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button class="btn" data-sub-bulk="embedded" style="justify-content:flex-start">🎬 כתוביות מובנות / מתורגם בתוך הסרט</button>
+      <button class="btn" data-sub-bulk="none" style="justify-content:flex-start">🔇 ללא כתוביות (כולל גרסה מדובבת)</button>
+      <button class="btn ghost" data-sub-bulk="clear" style="justify-content:flex-start">✕ נקה את הגדרת הכתוביות</button>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn primary" data-close-dialog="dlgSubBulk">סגור</button></div>
+</dialog>
+
+<!-- Info / error dialog -->
+<dialog class="modal" id="dlgInfo">
+  <div class="modal-head"><h3 id="infoTitle"></h3><button class="x" data-close-dialog="dlgInfo">✕</button></div>
+  <div class="modal-body" id="infoBody"></div>
+  <div class="modal-foot"><button class="btn primary" data-close-dialog="dlgInfo">סגור</button></div>
+</dialog>
+
+<!-- Changes dialog -->
+<dialog class="modal" id="dlgChanges" style="width:min(620px, calc(100vw - 32px))">
+  <div class="modal-head"><h3>שינויים שלא נשמרו</h3><button class="x" data-close-dialog="dlgChanges">✕</button></div>
+  <div class="modal-body">
+    <p id="changesIntro"></p>
+    <div class="change-list" id="changesList"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn danger" id="btnRevertAll">↺ בטל את כל השינויים</button>
+    <span style="flex:1"></span>
+    <button class="btn" data-close-dialog="dlgChanges">סגור</button>
+    <button class="btn primary" id="btnSaveFromChanges">💾 שמור לקבצים</button>
+  </div>
+</dialog>
+
+<!-- Backups dialog -->
+<dialog class="modal" id="dlgBackups" style="width:min(600px, calc(100vw - 32px))">
+  <div class="modal-head"><h3>גיבויים</h3><button class="x" data-close-dialog="dlgBackups">✕</button></div>
+  <div class="modal-body">
+    <p>בכל שמירה נוצר אוטומטית גיבוי של שני הקבצים. אפשר לשחזר גיבוי בכל רגע (המצב הנוכחי יישמר אף הוא בגיבוי בטיחות).</p>
+    <div class="backup-list" id="backupsList"></div>
+  </div>
+  <div class="modal-foot"><button class="btn primary" data-close-dialog="dlgBackups">סגור</button></div>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const DURATION_RE = /^(?:\d{1,2}):[0-5]\d:[0-5]\d$|^[0-5]?\d:[0-5]\d$/;
+const FIELD_LABELS = {
+  id: 'מזהה', title: 'כותרת', driveLink: 'קישור Drive', thumbnailUrl: 'פוסטר', backdropUrl: 'רקע',
+  description: 'תיאור', duration: 'משך', category: 'קטגוריה', year: 'שנה', featured: 'מומלץ',
+  subtitleStatus: 'כתוביות', subtitleUrl: 'קישור כתוביות',
+};
+
+// Three-state subtitle model (per title):
+//  external = a separate subtitle file in Drive (subtitleUrl holds its link)
+//  embedded = Hebrew subtitles are already part of the video file
+//  none     = no subtitle track/file needed (includes Hebrew dubs)
+// An empty/missing value means "not configured yet" and drives the work filter.
+const SUBTITLE_STATUSES = {
+  external: { label: 'קובץ כתוביות חיצוני', short: 'כתוביות · קובץ', tone: 'ok' },
+  embedded: { label: 'כתוביות מובנות בסרט', short: 'תרגום מובנה', tone: 'info' },
+  none: { label: 'ללא כתוביות', short: 'ללא כתוביות', tone: 'neutral' },
+};
+const subtitleStatusOf = (item) => {
+  const value = String(item?.subtitleStatus || '').trim();
+  return Object.prototype.hasOwnProperty.call(SUBTITLE_STATUSES, value) ? value : '';
+};
+const subtitleLabel = (item) => {
+  const s = subtitleStatusOf(item);
+  return s ? SUBTITLE_STATUSES[s].short : '';
+};
+const COLL_INFO = {
+  movies: { label: 'סרטים', one: 'סרט', add: '+ סרט חדש', newTitle: 'סרט חדש', probeLabel: 'משך שגוי' },
+  series: { label: 'סדרות', one: 'פרק', add: '+ פרק חדש', newTitle: 'פרק חדש', probeLabel: 'משך מיותר' },
+};
+
+function extractDriveId(link) {
+  if (typeof link !== 'string') return null;
+  const byPath = /\/d\/([A-Za-z0-9_-]{10,})/.exec(link);
+  if (byPath) return byPath[1];
+  const byQuery = /[?&]id=([A-Za-z0-9_-]{10,})/.exec(link);
+  return byQuery ? byQuery[1] : null;
+}
+const validDuration = (value) => DURATION_RE.test(String(value || '').trim());
+const durationIssue = (item, coll) => {
+  const d = String(item.duration || '').trim();
+  if (!d) return false;
+  return coll === 'series' ? true : !DURATION_RE.test(d);
+};
+const isMissingYear = (item) => item.year == null || item.year === '';
+const isMissingDesc = (item) => !String(item.description || '').trim();
+const isMissingPoster = (item) => !String(item.thumbnailUrl || '').trim();
+const isMissingDuration = (item) => !String(item.duration || '').trim();
+const isMissingLink = (item) => !extractDriveId(item.driveLink);
+const isMissingSubtitles = (item) => !subtitleStatusOf(item);
+const subtitleUrlLooksValid = (value) => {
+  const v = String(value || '').trim();
+  if (!v) return false;
+  return /^https?:\/\//i.test(v) || /^[A-Za-z0-9_-]{10,}$/.test(v);
+};
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const state = {
+  tab: 'movies',
+  movies: [],
+  series: [],
+  original: { movies: [], series: [] },
+  origMaps: { movies: new Map(), series: new Map() },
+  origStrings: new Map(),
+  meta: {},
+  catMovies: 'all',
+  catSeries: 'all',
+  page: { movies: 1, series: 1 },
+  filter: 'all',
+  sort: 'default',
+  search: '',
+  view: localStorage.getItem('ce.view') === 'table' ? 'table' : 'cards',
+  editing: null,
+  changes: { total: 0, list: [] },
+  saving: false,
+  loading: true,
+  probing: false,
+  probeStop: false,
+};
+
+const itemKey = (coll, id) => `${coll}:${id}`;
+
+function currentList() { return state[state.tab]; }
+function currentCategory() { return state.tab === 'movies' ? state.catMovies : state.catSeries; }
+function setCurrentCategory(value) {
+  if (state.tab === 'movies') state.catMovies = value; else state.catSeries = value;
+}
+function categoriesOf(coll) {
+  const counts = new Map();
+  for (const item of state[coll]) {
+    const cat = String(item.category || '').trim() || 'ללא קטגוריה';
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+  }
+  return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'he'));
+}
+
+// ---------------------------------------------------------------------------
+// Snapshots, diff and dirty tracking
+// ---------------------------------------------------------------------------
+function snapshotOriginals() {
+  state.original = { movies: clone(state.movies), series: clone(state.series) };
+  state.origMaps = { movies: new Map(), series: new Map() };
+  state.origStrings = new Map();
+  for (const coll of ['movies', 'series']) {
+    for (const item of state.original[coll]) {
+      const id = String(item.id);
+      state.origMaps[coll].set(id, item);
+      state.origStrings.set(itemKey(coll, id), JSON.stringify(item));
+    }
+  }
+}
+
+function diffKeys(orig, current) {
+  const keys = new Set([...Object.keys(orig), ...Object.keys(current)]);
+  keys.delete('id');
+  const out = [];
+  for (const key of keys) {
+    if (JSON.stringify(orig[key]) !== JSON.stringify(current[key])) out.push(key);
+  }
+  return out;
+}
+
+function computeChanges() {
+  const list = [];
+  for (const coll of ['movies', 'series']) {
+    const curById = new Map();
+    for (const item of state[coll]) curById.set(String(item.id), item);
+    for (const item of state[coll]) {
+      const id = String(item.id);
+      const orig = state.origMaps[coll].get(id);
+      if (!orig) {
+        list.push({ type: 'added', coll, id, title: item.title || 'ללא כותרת', fields: [] });
+      } else if (JSON.stringify(item) !== state.origStrings.get(itemKey(coll, id))) {
+        list.push({ type: 'changed', coll, id, title: item.title || orig.title || 'ללא כותרת', fields: diffKeys(orig, item) });
+      }
+    }
+    for (const orig of state.original[coll]) {
+      const id = String(orig.id);
+      if (!curById.has(id)) list.push({ type: 'removed', coll, id, title: orig.title || 'ללא כותרת', fields: [] });
+    }
+  }
+  state.changes = { total: list.length, list };
+  return state.changes;
+}
+
+let dirtyTimer = null;
+function scheduleDirty() {
+  clearTimeout(dirtyTimer);
+  dirtyTimer = setTimeout(() => {
+    computeChanges();
+    updateDirtyUI();
+  }, 160);
+}
+
+function updateDirtyUI() {
+  const total = state.changes.total;
+  const pill = $('#dirtyPill');
+  const text = $('#dirtyText');
+  const saveBtn = $('#btnSave');
+  if (total > 0) {
+    pill.classList.remove('clean'); pill.classList.add('dirty');
+    text.textContent = total === 1 ? 'שינוי אחד לא נשמר' : `${total} שינויים לא נשמרו`;
+    pill.title = 'לחץ לצפייה ברשימת השינויים';
+    saveBtn.classList.add('pulse');
+  } else {
+    pill.classList.remove('dirty'); pill.classList.add('clean');
+    text.textContent = 'אין שינויים';
+    pill.title = 'כל השינויים שמורים בקבצים';
+    saveBtn.classList.remove('pulse');
+  }
+  saveBtn.disabled = state.saving || state.loading;
+}
+
+function refreshDirtyNow() {
+  clearTimeout(dirtyTimer);
+  computeChanges();
+  updateDirtyUI();
+}
+
+// ---------------------------------------------------------------------------
+// Loading & saving
+// ---------------------------------------------------------------------------
+async function api(url, options = {}) {
+  const res = await fetch(url, options);
+  let data = null;
+  try { data = await res.json(); } catch { /* ignore */ }
+  if (!res.ok || (data && data.ok === false && !data.details)) {
+    const message = (data && data.error) || `שגיאת שרת (${res.status})`;
+    const error = new Error(message);
+    error.details = data && data.details;
+    throw error;
+  }
+  return data;
+}
+
+function applyCatalogData(data) {
+  state.movies = data.movies;
+  state.series = data.series;
+  state.meta = data.meta || {};
+  snapshotOriginals();
+  state.changes = { total: 0, list: [] };
+  state.original.movies = clone(state.movies);
+  state.original.series = clone(state.series);
+}
+
+async function loadCatalog() {
+  state.loading = true;
+  try {
+    const data = await api('/api/data');
+    applyCatalogData(data);
+    state.loading = false;
+    // Keep the current tab valid, reset per-tab navigation.
+    state.tab = state.tab === 'series' ? 'series' : 'movies';
+    state.filter = 'all';
+    state.sort = 'default';
+    state.search = '';
+    state.catMovies = 'all';
+    state.catSeries = 'all';
+    state.page = { movies: 1, series: 1 };
+    $('#search').value = '';
+    $('#footerNote').innerHTML = `קבצי הקטלוג: <b>${esc(state.meta.contentDir || '')}</b> · גיבויים: <b>${esc(state.meta.backupsDir || '')}</b>`;
+    refreshDirtyNow();
+    renderAll();
+  } catch (error) {
+    state.loading = false;
+    showInfo('שגיאה בטעינת הקטלוג', `<p>${esc(error.message)}</p><p>בדוק שהשרת המקומי פועל ונסה לרענן את הדף.</p>`);
+  }
+}
+
+function validateClient() {
+  const errors = [];
+  const seen = new Map();
+  for (const coll of ['movies', 'series']) {
+    const label = COLL_INFO[coll].label;
+    for (let index = 0; index < state[coll].length; index++) {
+      const item = state[coll][index];
+      const where = `${label} #${index + 1}`;
+      const title = String(item.title || '').trim();
+      const name = title ? `"${title}"` : where;
+      const id = String(item.id ?? '').trim();
+      if (!id) errors.push(`${name}: מזהה (id) חסר.`);
+      if (!title) errors.push(`${where}: כותרת חסרה.`);
+      if (id) {
+        if (seen.has(id)) errors.push(`${name}: מזהה ${id} כפול (גם ב-${seen.get(id)}).`);
+        else seen.set(id, label);
+      }
+      if (item.year !== undefined && item.year !== null && item.year !== '') {
+        if (!Number.isInteger(item.year) || item.year < 1880 || item.year > 2100) {
+          errors.push(`${name}: שנה לא תקינה (${JSON.stringify(item.year)}) - צריכה להיות מספר בין 1880 ל-2100.`);
+        }
+      }
+      const duration = String(item.duration ?? '').trim();
+      if (duration) {
+        if (!validDuration(duration)) errors.push(`${name}: משך לא תקין (${JSON.stringify(item.duration)}) - הפורמט הוא H:MM:SS או MM:SS.`);
+        if (coll === 'series') errors.push(`${name}: לפרק בסדרה לא אמור להיות משך - השאר את השדה ריק.`);
+      }
+      if (errors.length > 40) break;
+    }
+    if (errors.length > 40) { errors.push('… ועוד שגיאות. תקן את השגיאות הראשונות ונסה שוב.'); break; }
+  }
+  return errors;
+}
+
+async function saveCatalog() {
+  if (state.saving || state.loading) return;
+  refreshDirtyNow();
+  if (state.changes.total === 0) {
+    toast('אין שינויים חדשים לשמירה - הקבצים מעודכנים.', 'info');
+    return;
+  }
+  const errors = validateClient();
+  if (errors.length) {
+    showInfo('אי אפשר לשמור עדיין', `<p>יש לתקן קודם את הדברים הבאים (הקבצים לא נגעו):</p><ul class="error-list">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`);
+    return;
+  }
+  state.saving = true;
+  updateDirtyUI();
+  const saveBtn = $('#btnSave');
+  const oldText = saveBtn.textContent;
+  saveBtn.textContent = '⏳ שומר…';
+  try {
+    const data = await api('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ movies: state.movies, series: state.series }),
+    });
+    snapshotOriginals();
+    // state.original.* already cloned inside snapshotOriginals.
+    refreshDirtyNow();
+    state.meta.backups = (state.meta.backups || 0) + 1;
+    closeDialog('dlgChanges');
+    toast(`נשמר בהצלחה: ${data.movies} סרטים ו-${data.series} פרקים נכתבו לקבצים. נוצר גיבוי ${data.backup.name}.`, 'success', 5200);
+    if (state.meta && state.meta.backupsDir) $('#footerNote').innerHTML = `קבצי הקטלוג: <b>${esc(state.meta.contentDir || '')}</b> · גיבויים: <b>${esc(state.meta.backupsDir || '')}</b>`;
+  } catch (error) {
+    const details = error.details && error.details.length
+      ? `<p>הקבצים לא נגעו. השגיאות:</p><ul class="error-list">${error.details.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`
+      : `<p>${esc(error.message)}</p><p>הקבצים לא נגעו. נסה שוב.</p>`;
+    showInfo('השמירה נכשלה', details);
+  } finally {
+    state.saving = false;
+    saveBtn.textContent = oldText;
+    updateDirtyUI();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Toasts & dialogs
+// ---------------------------------------------------------------------------
+function toast(message, type = 'info', ms = 3600) {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  $('#toasts').appendChild(el);
+  setTimeout(() => {
+    el.classList.add('leaving');
+    setTimeout(() => el.remove(), 280);
+  }, ms);
+}
+
+function showInfo(title, html) {
+  $('#infoTitle').textContent = title;
+  $('#infoBody').innerHTML = html;
+  $('#dlgInfo').showModal();
+}
+
+function closeDialog(id) {
+  const dlg = document.getElementById(id);
+  if (dlg && dlg.open) dlg.close();
+}
+
+let confirmResolver = null;
+function confirmDialog({ title, body, confirmText = 'אישור', cancelText = 'ביטול', danger = false }) {
+  return new Promise((resolve) => {
+    const dlg = $('#dlgConfirm');
+    $('#cfTitle').textContent = title;
+    $('#cfBody').textContent = body;
+    $('#cfOk').textContent = confirmText;
+    $('#cfOk').className = 'btn ' + (danger ? 'danger-solid' : 'primary');
+    $('#cfCancel').textContent = cancelText;
+    dlg.returnValue = 'cancel';
+    confirmResolver = resolve;
+    dlg.onclose = () => {
+      const ok = dlg.returnValue === 'ok';
+      if (confirmResolver) confirmResolver(ok);
+      confirmResolver = null;
+    };
+    dlg.showModal();
+  });
+}
+
+async function restoreBackup(name) {
+  const ok = await confirmDialog({
+    title: 'לשחזר גיבוי?',
+    body: `הקבצים יוחלפו בתוכן של הגיבוי ${name}. המצב הנוכחי יישמר אוטומטית בגיבוי בטיחות, אבל שינויים שלא נשמרו בעורך יאבדו.`,
+    confirmText: 'שחזר גיבוי',
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    const data = await api('/api/restore', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    state.movies = data.movies;
+    state.series = data.series;
+    snapshotOriginals();
+    state.original.movies = clone(state.movies);
+    state.original.series = clone(state.series);
+    state.changes = { total: 0, list: [] };
+    state.filter = 'all';
+    state.search = '';
+    $('#search').value = '';
+    state.catMovies = 'all';
+    state.catSeries = 'all';
+    state.page = { movies: 1, series: 1 };
+    closeDrawer(true);
+    closeDialog('dlgBackups');
+    refreshDirtyNow();
+    renderAll();
+    toast(`שוחזר מגיבוי ${data.restoredFrom}. המצב הקודם נשמר בגיבוי ${data.safetyBackup}.`, 'success', 5200);
+  } catch (error) {
+    showInfo('השחזור נכשל', `<p>${esc(error.message)}</p>`);
+  }
+}
+
+async function openBackups() {
+  const dlg = $('#dlgBackups');
+  const list = $('#backupsList');
+  list.innerHTML = '<p style="text-align:center;padding:20px">טוען גיבויים…</p>';
+  dlg.showModal();
+  try {
+    const data = await api('/api/backups');
+    if (!data.backups.length) {
+      list.innerHTML = '<div class="empty" style="padding:30px"><div class="big">🕘</div><h3>אין גיבויים עדיין</h3><p>הגיבוי הראשון ייווצר בשמירה הבאה.</p></div>';
+      return;
+    }
+    list.innerHTML = data.backups.map((b) => {
+      const when = b.createdAt ? new Date(b.createdAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : b.name;
+      return `<div class="backup-row">
+        <span style="font-size:18px">🕘</span>
+        <div class="txt">
+          <div class="ttl">${esc(when)} <span style="color:var(--faint);font-weight:500;font-size:11.5px">· ${esc(b.name)}</span></div>
+          <div class="meta">${b.movies} סרטים · ${b.series} פרקים${b.note ? ' · ' + esc(b.note) : ''}</div>
+        </div>
+        <button class="btn small" data-restore="${esc(b.name)}">↺ שחזר</button>
+      </div>`;
+    }).join('');
+  } catch (error) {
+    list.innerHTML = `<p style="color:var(--danger)">${esc(error.message)}</p>`;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Duration probing from Drive (via local server)
+// ---------------------------------------------------------------------------
+let probeUi = null; // { done, total, ok, fail }
+
+async function probeItem(item) {
+  try {
+    const data = await api('/api/probe-duration', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ driveLink: item.driveLink || '' }),
+    });
+    if (data && data.ok) {
+      item.duration = data.duration;
+      return { ok: true, duration: data.duration };
+    }
+    return { ok: false, error: (data && data.error) || 'לא נמצא משך.' };
+  } catch (error) {
+    return { ok: false, error: error.message || String(error) };
+  }
+}
+
+function updateProbeBar() {
+  const box = $('#probeStatus');
+  if (!box || !probeUi) return;
+  const pct = probeUi.total ? Math.round((probeUi.done / probeUi.total) * 100) : 0;
+  box.innerHTML = `<div class="probe-box">
+    <span>⏱ קורא משכים מ-Drive… ${probeUi.done}/${probeUi.total}</span>
+    <span class="probe-bar"><i style="width:${pct}%"></i></span>
+    <span style="color:var(--green);font-weight:700">✓ ${probeUi.ok}</span>
+    <span style="color:#ff8f8f;font-weight:700">✕ ${probeUi.fail}</span>
+    <button class="btn small danger" id="btnProbeStop">עצור</button>
+  </div>`;
+  const stop = $('#btnProbeStop');
+  if (stop) stop.onclick = () => { state.probeStop = true; stop.textContent = 'עוצר…'; stop.disabled = true; };
+}
+
+function isProbeCandidate(item, coll) {
+  return isMissingDuration(item) || durationIssue(item, coll);
+}
+
+async function probeMissing() {
+  if (state.probing) { state.probeStop = true; return; }
+  if (state.tab !== 'movies') {
+    toast('קריאת משך מ-Drive זמינה רק לסרטים - לפרקי סדרות לא צריך משך.', 'info');
+    return;
+  }
+  const coll = state.tab;
+  const base = scopedList(coll, currentCategory());
+  const candidates = sortList(base, state.sort).filter((it) => matchesFilter(it, coll, state.filter) && matchesSearch(it) && isProbeCandidate(it, coll));
+  if (!candidates.length) {
+    toast('אין סרטים עם משך חסר או שגוי ברשימה המוצגת.', 'info');
+    return;
+  }
+  const ok = await confirmDialog({
+    title: 'למלא משכים מ-Drive?',
+    body: `העורך יקרא את האורך האמיתי מתוך קובץ הווידאו עבור ${candidates.length} סרטים עם משך חסר או שגוי (לפי הסינון והחיפוש הנוכחיים). כל סרט דורש כמה בקשות קטנות ל-Drive; זה עשוי לקחת ${Math.max(1, Math.ceil(candidates.length / 12))}–${Math.max(2, Math.ceil(candidates.length / 6))} דקות. אפשר לעצור בכל רגע, והתוצאות ייכנסו רק אחרי שמירה.`,
+    confirmText: 'התחל לקרוא משכים',
+  });
+  if (!ok) return;
+
+  state.probing = true;
+  state.probeStop = false;
+  probeUi = { done: 0, total: candidates.length, ok: 0, fail: 0 };
+  $('#btnProbe').disabled = true;
+  $('#btnProbe').textContent = '⏳ קורא משכים…';
+  $('#probeStatus').hidden = false;
+  updateProbeBar();
+  const failures = [];
+  let index = 0;
+  const concurrency = 2;
+  const worker = async () => {
+    while (!state.probeStop) {
+      const i = index++;
+      if (i >= candidates.length) return;
+      const item = candidates[i];
+      const result = await probeItem(item);
+      if (result.ok) {
+        probeUi.ok++;
+      } else {
+        probeUi.fail++;
+        failures.push(`${item.title || 'ללא כותרת'} (#${item.id}): ${result.error}`);
+      }
+      probeUi.done++;
+      updateProbeBar();
+      if (state.editing && state.editing.coll === coll && state.editing.id === String(item.id) && result.ok) {
+        const durInput = $('#fDuration');
+        if (durInput) durInput.value = item.duration;
+        updateDrawerHints(item, coll);
+      }
+      await sleep(140);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, candidates.length) }, () => worker()));
+
+  const resultOk = probeUi.ok;
+  const resultFail = probeUi.fail;
+  state.probing = false;
+  $('#btnProbe').disabled = false;
+  const stopped = state.probeStop;
+  state.probeStop = false;
+  probeUi = null;
+  $('#probeStatus').hidden = true;
+  $('#probeStatus').innerHTML = '';
+  refreshDirtyNow();
+  renderAll();
+
+  if (failures.length) {
+    const shown = failures.slice(0, 40);
+    showInfo(
+      stopped ? 'קריאת המשכים נעצרה' : 'קריאת המשכים הסתיימה',
+      `<p>הצליח: <strong style="color:var(--green)">${resultOk}</strong> · נכשל: <strong style="color:#ff8f8f">${resultFail}</strong>${stopped ? ' (נעצר לפני הסוף)' : ''}</p>` +
+        `<p>נכשלו ${failures.length} סרטים (המשך שלהם לא שונה):</p>` +
+        `<ul class="error-list">${shown.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` +
+        `${failures.length > shown.length ? `<p>… ועוד ${failures.length - shown.length}.</p>` : ''}` +
+        `<p style="margin-top:10px">אפשר לנסות שוב מאוחר יותר - חלק מהשגיאות זמניות מול Drive.</p>`,
+    );
+  } else {
+    toast(`נקראו בהצלחה ${resultOk} משכים מ-Drive. השינויים מחכים לשמירה (Ctrl+S).`, 'success', 5000);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Filtering, searching, sorting
+// ---------------------------------------------------------------------------
+function scopedList(coll, category) {
+  const list = state[coll];
+  if (!category || category === 'all') return list;
+  return list.filter((it) => (String(it.category || '').trim() || 'ללא קטגוריה') === category);
+}
+
+function matchesFilter(item, coll, filter) {
+  switch (filter) {
+    case 'noYear': return isMissingYear(item);
+    case 'noDesc': return isMissingDesc(item);
+    case 'noPoster': return isMissingPoster(item);
+    case 'noDuration': return coll === 'movies' && isMissingDuration(item);
+    case 'durationIssue': return durationIssue(item, coll);
+    case 'noLink': return isMissingLink(item);
+    case 'featured': return item.featured === true;
+    case 'subMissing': return isMissingSubtitles(item);
+    case 'subExternal': return subtitleStatusOf(item) === 'external';
+    case 'subEmbedded': return subtitleStatusOf(item) === 'embedded';
+    case 'subNone': return subtitleStatusOf(item) === 'none';
+    case 'missingAny': {
+      const base = isMissingYear(item) || isMissingDesc(item) || isMissingPoster(item) || isMissingLink(item) || durationIssue(item, coll);
+      return coll === 'movies' ? base || isMissingDuration(item) : base;
+    }
+    default: return true;
+  }
+}
+
+function matchesSearch(item) {
+  const q = state.search.trim().toLowerCase();
+  if (!q) return true;
+  const words = q.split(/\s+/).filter(Boolean);
+  const title = String(item.title || '').toLowerCase();
+  // Multi-word queries look for the whole phrase in the title, so
+  // "עונה 3 פרק 5" finds exactly that episode and doesn't pull in
+  // "עונה 5 פרק 3" or episodes whose year/description contains a 3 or a 5.
+  if (words.length > 1) {
+    return title.includes(q);
+  }
+  const sub = subtitleStatusOf(item);
+  const hay = [
+    item.title, item.description, item.category, item.id, item.year, item.driveLink, item.duration,
+    item.subtitleUrl, sub ? SUBTITLE_STATUSES[sub].label + ' ' + SUBTITLE_STATUSES[sub].short : '',
+  ]
+    .map((v) => String(v ?? '')).join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+function sortList(list, sort) {
+  const arr = list.slice();
+  const byTitle = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'he', { numeric: true, sensitivity: 'base' });
+  switch (sort) {
+    case 'title': arr.sort(byTitle); break;
+    case 'yearDesc': arr.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || byTitle(a, b)); break;
+    case 'yearAsc': arr.sort((a, b) => (Number(a.year) || 9999) - (Number(b.year) || 9999) || byTitle(a, b)); break;
+    case 'category': arr.sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'he') || byTitle(a, b)); break;
+    case 'id': arr.sort((a, b) => (Number(a.id) - Number(b.id)) || String(a.id).localeCompare(String(b.id))); break;
+    default: break;
+  }
+  return arr;
+}
+
+function visibleItems() {
+  const coll = state.tab;
+  const base = scopedList(coll, currentCategory());
+  const filtered = base.filter((it) => matchesFilter(it, coll, state.filter) && matchesSearch(it));
+  return sortList(filtered, state.sort);
+}
+
+function computeStats(list, coll) {
+  const s = { total: list.length, noYear: 0, noDesc: 0, noPoster: 0, noDuration: 0, durationIssue: 0, noLink: 0, featured: 0,
+    subMissing: 0, subExternal: 0, subEmbedded: 0, subNone: 0 };
+  for (const it of list) {
+    if (isMissingYear(it)) s.noYear++;
+    if (isMissingDesc(it)) s.noDesc++;
+    if (isMissingPoster(it)) s.noPoster++;
+    if (coll === 'movies' && isMissingDuration(it)) s.noDuration++;
+    if (durationIssue(it, coll)) s.durationIssue++;
+    if (isMissingLink(it)) s.noLink++;
+    if (it.featured === true) s.featured++;
+    const sub = subtitleStatusOf(it);
+    if (!sub) s.subMissing++;
+    else if (sub === 'external') s.subExternal++;
+    else if (sub === 'embedded') s.subEmbedded++;
+    else if (sub === 'none') s.subNone++;
+  }
+  return s;
+}
+
+function itemBadges(item, coll) {
+  const out = [];
+  if (isMissingYear(item)) out.push(['warn', 'חסר שנה']);
+  if (isMissingPoster(item)) out.push(['warn', 'חסר פוסטר']);
+  if (isMissingDesc(item)) out.push(['warn', 'חסר תיאור']);
+  if (coll === 'movies' && isMissingDuration(item)) out.push(['warn', 'חסר משך']);
+  if (durationIssue(item, coll)) out.push(['bad', coll === 'movies' ? 'משך שגוי' : 'משך מיותר']);
+  if (isMissingLink(item)) out.push(['bad', 'אין Drive']);
+  const sub = subtitleStatusOf(item);
+  if (sub === 'external') out.push(['ok', SUBTITLE_STATUSES.external.short]);
+  else if (sub === 'embedded') out.push(['info', SUBTITLE_STATUSES.embedded.short]);
+  else if (sub === 'none') out.push(['neutral', SUBTITLE_STATUSES.none.short]);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Rendering: chrome
+// ---------------------------------------------------------------------------
+function renderTabs() {
+  $('#tabCountMovies').textContent = state.movies.length.toLocaleString('he-IL');
+  $('#tabCountSeries').textContent = state.series.length.toLocaleString('he-IL');
+  $$('.tab-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === state.tab));
+}
+
+function renderCategorySelect() {
+  const sel = $('#categorySelect');
+  if (state.tab !== 'movies') { sel.hidden = true; return; }
+  sel.hidden = false;
+  const cats = categoriesOf('movies');
+  const current = state.catMovies;
+  sel.innerHTML = `<option value="all">כל הקטגוריות (${state.movies.length})</option>` +
+    cats.map(([name, n]) => `<option value="${esc(name)}">${esc(name)} (${n})</option>`).join('');
+  sel.value = cats.some(([name]) => name === current) ? current : 'all';
+  if (sel.value !== current) state.catMovies = 'all';
+}
+
+function renderCatPane() {
+  const pane = $('#catPane');
+  const workspace = $('#workspace');
+  if (state.tab !== 'series') {
+    pane.hidden = true;
+    workspace.classList.remove('has-cats');
+    return;
+  }
+  pane.hidden = false;
+  workspace.classList.add('has-cats');
+  const cats = categoriesOf('series');
+  const active = state.catSeries;
+  const rows = [`<button class="cat-item ${active === 'all' ? 'active' : ''}" data-cat="all"><span>כל הסדרות</span><span class="n">${state.series.length.toLocaleString('he-IL')}</span></button>`];
+  for (const [name, n] of cats) {
+    rows.push(`<button class="cat-item ${active === name ? 'active' : ''}" data-cat="${esc(name)}" title="${esc(name)}"><span>${esc(name)}</span><span class="n">${n}</span></button>`);
+  }
+  pane.innerHTML = `<h4>סדרות בקטלוג (${cats.length})</h4>${rows.join('')}`;
+}
+
+function syncToolbar() {
+  $$('.tab-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === state.tab));
+  const filterSel = $('#filterSelect');
+  filterSel.value = state.filter;
+  const noDurOpt = filterSel.querySelector('option[value="noDuration"]');
+  if (noDurOpt) noDurOpt.hidden = state.tab === 'series';
+  $('#filterDurationIssue').textContent = state.tab === 'movies' ? 'משך שגוי' : 'משך מיותר';
+  $('#sortSelect').value = state.sort;
+  $$('.view-toggle button').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === state.view));
+  $('#btnAdd').textContent = COLL_INFO[state.tab].add;
+  const candidates = isProbeReadyCount();
+  const probeBtn = $('#btnProbe');
+  probeBtn.hidden = state.tab !== 'movies';
+  probeBtn.disabled = state.probing || candidates === 0;
+  if (!state.probing) probeBtn.textContent = candidates > 0 ? `⏱ מלא ${candidates} משכים מ-Drive` : '⏱ המשכים מלאים';
+  probeBtn.title = state.tab === 'movies' ? 'קורא את האורך האמיתי מקובץ הווידאו ב-Drive עבור הסרטים שמוצגים עם משך חסר או שגוי' : '';
+  const bulkSubBtn = $('#btnBulkSub');
+  if (bulkSubBtn) bulkSubBtn.disabled = visibleItems().length === 0;
+}
+
+function isProbeReadyCount() {
+  if (state.tab !== 'movies') return 0;
+  const base = scopedList('movies', currentCategory());
+  return base.filter((it) => matchesFilter(it, 'movies', state.filter) && matchesSearch(it) && isProbeCandidate(it, 'movies')).length;
+}
+
+function renderStats() {
+  const coll = state.tab;
+  const base = scopedList(coll, currentCategory());
+  const s = computeStats(base, coll);
+  const visible = visibleItems().length;
+  const chipDefs = [
+    ['noYear', 'חסר שנה', 'warn', s.noYear],
+    ['noDesc', 'חסר תיאור', 'warn', s.noDesc],
+    ['noPoster', 'חסר פוסטר', 'warn', s.noPoster],
+    ['noDuration', 'חסר משך', 'warn', coll === 'movies' ? s.noDuration : 0],
+    ['durationIssue', COLL_INFO[coll].probeLabel, 'danger', s.durationIssue],
+    ['noLink', 'אין קישור Drive', 'danger', s.noLink],
+    ['featured', '★ מומלצים', 'warn', s.featured],
+    ['subMissing', 'כתוביות לא הוגדרו', 'warn', s.subMissing],
+    ['subExternal', 'קובץ כתוביות', 'ok', s.subExternal],
+    ['subEmbedded', 'תרגום מובנה', 'info', s.subEmbedded],
+  ];
+  const chips = chipDefs
+    .filter(([, , , n]) => n > 0)
+    .map(([key, label, tone, n]) => `<button class="stat-chip ${tone} ${state.filter === key ? 'active' : ''}" data-filter="${key}" title="לחץ לסינון">${label} <b>${n.toLocaleString('he-IL')}</b></button>`)
+    .join('');
+  const allGood = !chips && state.filter === 'all' ? '<span class="all-good">✓ אין חוסרים בקבוצה הזו</span>' : '';
+  const extra = state.filter === 'missingAny' ? `<button class="stat-chip active" data-filter="all" title="לחץ לביטול הסינון">חסר משהו <b>${visible.toLocaleString('he-IL')}</b> ✕</button>` : '';
+  $('#statsbar').innerHTML = `
+    <span class="shown">מוצגים <b style="color:var(--text)">${visible.toLocaleString('he-IL')}</b> מתוך ${base.length.toLocaleString('he-IL')} ${COLL_INFO[coll].label.toLowerCase()}</span>
+    ${chips}${extra}${allGood}
+    <span class="probe-box" id="probeStatus" hidden></span>`;
+  if (state.probing && probeUi) updateProbeBar();
+}
+
+function initialLetter(title) {
+  const t = String(title || '').trim();
+  return t ? t[0].toUpperCase() : '?';
+}
+
+function cardHtml(item, coll) {
+  const title = item.title || 'ללא כותרת';
+  const thumb = String(item.thumbnailUrl || '').trim();
+  const year = isMissingYear(item) ? '—' : item.year;
+  const dur = String(item.duration || '').trim() || '—';
+  const badges = itemBadges(item, coll);
+  const chips = badges.map(([tone, text]) => `<span class="chip ${tone}">${esc(text)}</span>`).join('');
+  return `<article class="card" data-id="${esc(item.id)}" tabindex="0" title="${esc(title)}">
+    <div class="poster">
+      <span class="poster-fallback">${esc(initialLetter(title))}</span>
+      ${thumb ? `<img loading="lazy" src="${esc(thumb)}" alt="" onerror="this.remove()">` : ''}
+      ${item.featured ? '<span class="badge gold">★ מומלץ</span>' : ''}
+      <div class="poster-foot"><span>${esc(year)}</span>${coll === 'series' ? '' : `<span>${esc(dur)}</span>`}</div>
+    </div>
+    <div class="card-info">
+      <h3>${esc(title)}</h3>
+      <div class="card-cat">${esc(item.category || 'ללא קטגוריה')}</div>
+      ${chips ? `<div class="chips">${chips}</div>` : ''}
+    </div>
+  </article>`;
+}
+
+function tableHtml(items, coll) {
+  const rows = items.map((item) => {
+    const title = item.title || 'ללא כותרת';
+    const thumb = String(item.thumbnailUrl || '').trim();
+    const year = isMissingYear(item) ? '—' : item.year;
+    const dur = String(item.duration || '').trim() || '—';
+    const badges = itemBadges(item, coll);
+    const chips = badges.length ? badges.map(([tone, text]) => `<span class="chip ${tone}">${esc(text)}</span>`).join(' ') : '<span style="color:var(--faint)">—</span>';
+    const desc = String(item.description || '').trim();
+    return `<tr data-id="${esc(item.id)}" tabindex="0">
+      <td class="t-poster"><div class="mini-poster"><span>${esc(initialLetter(title))}</span>${thumb ? `<img loading="lazy" src="${esc(thumb)}" alt="" onerror="this.remove()">` : ''}</div></td>
+      <td class="t-id">${esc(item.id)}</td>
+      <td class="t-title"><strong>${esc(title)}</strong>${item.featured ? ' <span class="star" title="מומלץ">★</span>' : ''}${desc ? `<div class="t-desc">${esc(desc)}</div>` : ''}</td>
+      <td style="white-space:nowrap">${esc(year)}</td>
+      <td style="white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis" title="${esc(item.category || '')}">${esc(item.category || '—')}</td>
+      <td class="t-dur">${esc(dur)}</td>
+      <td><div class="chips">${chips}</div></td>
+      <td class="t-actions">
+        <button class="mini-btn" data-action="edit">ערוך</button>
+        <button class="mini-btn" data-action="duplicate">שכפל</button>
+        <button class="mini-btn danger" data-action="delete">מחק</button>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table class="tbl">
+    <thead><tr><th></th><th>מזהה</th><th>כותרת</th><th>שנה</th><th>קטגוריה</th><th>משך</th><th>חוסרים</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function renderList() {
+  const coll = state.tab;
+  const all = visibleItems();
+  const pageSize = state.view === 'cards' ? 48 : 100;
+  const pages = Math.max(1, Math.ceil(all.length / pageSize));
+  let page = Math.min(Math.max(1, state.page[coll] || 1), pages);
+  state.page[coll] = page;
+  const slice = all.slice((page - 1) * pageSize, page * pageSize);
+  const content = $('#content');
+
+  if (!all.length) {
+    const hasBase = state[coll].length > 0;
+    content.innerHTML = `<div class="empty">
+      <div class="big">${hasBase ? '🔎' : '🎬'}</div>
+      <h3>${hasBase ? 'אין פריטים שתואמים לסינון' : 'הרשימה ריקה'}</h3>
+      <p>${hasBase ? 'נסה לשנות את החיפוש, הסינון או הקטגוריה.' : 'הוסף פריט חדש כדי להתחיל.'}</p>
+      ${hasBase ? '<button class="btn" id="btnClearFilters">נקה חיפוש וסינונים</button>' : ''}
+    </div>`;
+  } else if (state.view === 'cards') {
+    content.innerHTML = `<div class="grid">${slice.map((it) => cardHtml(it, coll)).join('')}</div>`;
+  } else {
+    content.innerHTML = tableHtml(slice, coll);
+  }
+  renderPager(all.length, page, pages, pageSize, slice.length);
+}
+
+function renderPager(total, page, pages, pageSize, shown) {
+  const pager = $('#pager');
+  if (!total) { pager.innerHTML = ''; return; }
+  const from = (page - 1) * pageSize + 1;
+  const to = from + shown - 1;
+  pager.innerHTML = `
+    <span class="page-info">מציג ${from}–${to} מתוך ${total.toLocaleString('he-IL')}</span>
+    <button data-page="1" ${page <= 1 ? 'disabled' : ''} title="עמוד ראשון">«</button>
+    <button data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''} title="הקודם">›</button>
+    <span class="page-info">עמוד</span>
+    <input id="pageInput" type="number" min="1" max="${pages}" value="${page}" aria-label="מספר עמוד">
+    <span class="page-info">מתוך ${pages.toLocaleString('he-IL')}</span>
+    <button data-page="${page + 1}" ${page >= pages ? 'disabled' : ''} title="הבא">‹</button>
+    <button data-page="${pages}" ${page >= pages ? 'disabled' : ''} title="עמוד אחרון">»</button>`;
+}
+
+function goToPage(page) {
+  state.page[state.tab] = page;
+  renderList();
+  const top = $('#workspace').getBoundingClientRect().top + window.scrollY - 70;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+
+function renderAll() {
+  // Close the drawer if its item no longer exists in the current data.
+  if (state.editing) {
+    const still = state[state.editing.coll].some((it) => String(it.id) === state.editing.id);
+    if (!still) closeDrawer(true);
+  }
+  renderTabs();
+  renderCategorySelect();
+  renderCatPane();
+  syncToolbar();
+  renderStats();
+  renderList();
+  updateDirtyUI();
+}
+
+function updateAfterDataChange() {
+  renderTabs();
+  renderCategorySelect();
+  renderCatPane();
+  syncToolbar();
+  renderStats();
+  renderList();
+}
+
+// ---------------------------------------------------------------------------
+// Bulk subtitle status — applies to every item in the current filtered view
+// (category + filter + search), which is how a whole series gets set at once.
+// ---------------------------------------------------------------------------
+function openSubBulkDialog() {
+  const items = visibleItems();
+  if (!items.length) {
+    toast('אין פריטים בתצוגה הנוכחית — בחר קטגוריה או נקה סינון.', 'info');
+    return;
+  }
+  const coll = state.tab;
+  const cat = currentCategory();
+  const catName = cat && cat !== 'all' ? `בקטגוריה「${cat}」` : 'בכל הקטגוריות';
+  const filterOpt = $('#filterSelect').selectedOptions[0]?.textContent || '';
+  const filterLabel = state.filter !== 'all' ? ` · סינון: ${filterOpt}` : '';
+  const searchLabel = state.search.trim() ? ` · חיפוש: “${state.search.trim()}”` : '';
+  $('#subBulkScope').textContent =
+    `יחול על ${items.length.toLocaleString('he-IL')} ${COLL_INFO[coll].label} ${catName}${filterLabel}${searchLabel}.`;
+  $('#dlgSubBulk').showModal();
+}
+
+function applySubBulk(mode) {
+  const items = visibleItems();
+  if (!items.length) return;
+  let changed = 0;
+  for (const item of items) {
+    if (mode === 'clear') {
+      if (item.subtitleStatus !== undefined) { delete item.subtitleStatus; changed++; }
+    } else if (item.subtitleStatus !== mode) {
+      item.subtitleStatus = mode;
+      changed++;
+    }
+  }
+  closeDialog('dlgSubBulk');
+  if (state.editing) closeDrawer(true);
+  refreshDirtyNow();
+  updateAfterDataChange();
+  const label = mode === 'embedded' ? 'תרגום מובנה' : mode === 'none' ? 'ללא כתוביות' : 'ניקוי';
+  toast(`עודכן “${label}” עבור ${changed.toLocaleString('he-IL')} פריטים. אל תשכח לשמור.`, 'success', 4600);
+}
+
+// ---------------------------------------------------------------------------
+// Drawer (item editor)
+// ---------------------------------------------------------------------------
+let previewTimer = null;
+
+function currentEditItem() {
+  if (!state.editing) return null;
+  return state[state.editing.coll].find((it) => String(it.id) === state.editing.id) || null;
+}
+
+function nextId() {
+  let max = 0;
+  for (const coll of ['movies', 'series']) {
+    for (const it of state[coll]) {
+      const n = Number(it.id);
+      if (Number.isFinite(n) && n > max) max = n;
+    }
+  }
+  return String(Math.floor(max) + 1);
+}
+
+function normalizeDriveLink(value) {
+  const v = String(value || '').trim();
+  if (/^[A-Za-z0-9_-]{20,}$/.test(v)) return `https://drive.google.com/file/d/${v}/view`;
+  return v;
+}
+
+function yearInvalid(item) {
+  return item.year != null && item.year !== '' && (!Number.isInteger(item.year) || item.year < 1880 || item.year > 2100);
+}
+
+function itemIssues(item, coll) {
+  const out = [];
+  if (!String(item.title || '').trim()) out.push('חסרה כותרת.');
+  if (yearInvalid(item)) out.push(`שנה לא תקינה (${JSON.stringify(item.year)}) - צריכה להיות מספר שלם בין 1880 ל-2100.`);
+  const duration = String(item.duration || '').trim();
+  if (duration && !validDuration(duration)) out.push(`משך לא תקין (${JSON.stringify(item.duration)}) - הפורמט הוא H:MM:SS או MM:SS.`);
+  if (coll === 'series' && duration) out.push('לפרק בסדרה לא אמור להיות משך - השאר את השדה ריק.');
+  return out;
+}
+
+function drawerFormHtml(item, coll) {
+  const isSeries = coll === 'series';
+  return `
+    <div class="media-strip">
+      <div class="media-prev poster-prev" id="prevPoster" title="תצוגת פוסטר"><span>${esc(initialLetter(item.title))}</span></div>
+      <div class="media-prev backdrop-prev" id="prevBackdrop" title="תצוגת רקע"><span>רקע</span></div>
+    </div>
+    <div class="issues-box bad" id="dIssues" hidden></div>
+    <div class="field">
+      <label for="fTitle">כותרת <span class="hint">השם שיוצג באפליקציה</span></label>
+      <input type="text" id="fTitle" autocomplete="off" spellcheck="false" value="${esc(item.title || '')}" placeholder="${coll === 'movies' ? 'שם הסרט' : 'שם הפרק'}">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="fYear">שנה</label>
+        <input type="number" id="fYear" min="1880" max="2100" inputmode="numeric" value="${esc(item.year ?? '')}" placeholder="למשל 2024">
+      </div>
+      ${isSeries ? '' : `<div class="field">
+        <label for="fDuration">משך צפייה</label>
+        <div class="input-group">
+          <input type="text" id="fDuration" autocomplete="off" spellcheck="false" dir="ltr" style="text-align:left" value="${esc(item.duration || '')}" placeholder="H:MM:SS">
+          <button class="btn small" id="fProbe" type="button" title="קרא את האורך האמיתי מתוך קובץ הווידאו ב-Drive">⏱ מ-Drive</button>
+        </div>
+      </div>`}
+    </div>
+    ${isSeries ? '' : '<div class="field-hint" id="hDuration"></div>'}
+    <div class="field">
+      <label for="fCategory">קטגוריה <span class="hint">${isSeries ? 'שם הסדרה' : 'קבוצת הסרטים'}</span></label>
+      <input type="text" id="fCategory" list="catSuggestions" autocomplete="off" value="${esc(item.category || '')}">
+    </div>
+    ${isSeries && String(item.duration || '').trim() ? `<div class="issues-box bad" id="seriesDurationBox">
+      <span class="line">⚠ לפרק בסדרה לא צריך להיות משך (<b dir="ltr">${esc(item.duration)}</b>).</span>
+      <div><button class="btn small danger" id="btnClearSeriesDuration" type="button">מחק את המשך</button></div>
+    </div>` : ''}
+    <div class="field">
+      <label for="fDrive">קישור Drive <span class="hint">Google Drive</span></label>
+      <div class="input-group">
+        <input type="text" id="fDrive" dir="ltr" style="text-align:left" autocomplete="off" spellcheck="false" value="${esc(item.driveLink || '')}" placeholder="https://drive.google.com/file/d/.../view">
+        <a class="btn icon" id="fOpenDrive" target="_blank" rel="noopener" title="פתח ב-Drive">↗</a>
+      </div>
+      <div class="field-hint" id="hDrive"></div>
+    </div>
+    <div class="field">
+      <label for="fSubStatus">כתוביות <span class="hint">איך הצופה מקבל תרגום</span></label>
+      <select id="fSubStatus">
+        <option value="">לא הוגדר עדיין</option>
+        <option value="external"${item.subtitleStatus === 'external' ? ' selected' : ''}>קובץ כתוביות חיצוני (SRT / VTT ב-Drive)</option>
+        <option value="embedded"${item.subtitleStatus === 'embedded' ? ' selected' : ''}>כתוביות מובנות / תרגום בתוך הסרט</option>
+        <option value="none"${item.subtitleStatus === 'none' ? ' selected' : ''}>ללא כתוביות (כולל גרסה מדובבת)</option>
+      </select>
+    </div>
+    <div class="field" id="subUrlField"${item.subtitleStatus === 'external' ? '' : ' hidden'}>
+      <label for="fSubUrl">קישור לקובץ כתוביות <span class="hint">Google Drive · SRT/VTT</span></label>
+      <div class="input-group">
+        <input type="text" id="fSubUrl" dir="ltr" style="text-align:left" autocomplete="off" spellcheck="false" value="${esc(item.subtitleUrl || '')}" placeholder="https://drive.google.com/file/d/.../view או מזהה קובץ">
+        <a class="btn icon" id="fOpenSub" target="_blank" rel="noopener" title="פתח קובץ כתוביות">↗</a>
+        <button class="btn icon" id="fClearSub" type="button" title="מחק את קישור קובץ הכתוביות">🗑</button>
+      </div>
+      <div class="field-hint" id="hSubUrl"></div>
+    </div>
+    <div class="field">
+      <label>גרסאות צפייה נוספות <span class="hint">מדובב / מתורגם / עם כתוביות — אותו סרט, קובץ אחר</span></label>
+      <div id="versionsList"></div>
+      <button type="button" class="btn small" id="btnAddVersion">+ הוסף גרסה / מקור</button>
+      <datalist id="versionLabelSuggestions">
+        <option value="מדובב"></option>
+        <option value="מתורגם"></option>
+        <option value="עם כתוביות"></option>
+        <option value="ללא כתוביות"></option>
+        <option value="תרגום מובנה"></option>
+        <option value="חלק 1"></option>
+        <option value="חלק 2"></option>
+      </datalist>
+    </div>
+    <div class="field">
+      <label for="fThumb">כתובת פוסטר <span class="hint">תמונה אנכית 2:3</span></label>
+      <div class="input-group">
+        <input type="text" id="fThumb" dir="ltr" style="text-align:left" autocomplete="off" spellcheck="false" value="${esc(item.thumbnailUrl || '')}" placeholder="https://...">
+        <a class="btn icon" id="fOpenThumb" target="_blank" rel="noopener" title="פתח תמונה">↗</a>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fBackdrop">כתובת רקע <span class="hint">תמונה רוחבית 16:9 (אופציונלי)</span></label>
+      <div class="input-group">
+        <input type="text" id="fBackdrop" dir="ltr" style="text-align:left" autocomplete="off" spellcheck="false" value="${esc(item.backdropUrl || '')}" placeholder="https://...">
+        <a class="btn icon" id="fOpenBackdrop" target="_blank" rel="noopener" title="פתח תמונה">↗</a>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fDesc">תיאור <span class="hint" id="hDescCount"></span></label>
+      <textarea id="fDesc" rows="4" placeholder="תיאור קצר של העלילה…">${esc(item.description || '')}</textarea>
+    </div>
+    ${isSeries ? '' : `<label class="check-row"><input type="checkbox" id="fFeatured" ${item.featured === true ? 'checked' : ''}><span>★ סרט מומלץ (יוצג עם תג "מומלץ")</span></label>`}
+    <div class="field-hint" id="hExtra"></div>
+  `;
+}
+
+function setPreview(el, url, fallback, altText) {
+  if (!el) return;
+  const clean = String(url || '').trim();
+  if (!clean) {
+    el.innerHTML = `<span>${esc(fallback)}</span>`;
+    return;
+  }
+  el.innerHTML = `<span>${esc(fallback)}</span><img src="${esc(clean)}" alt="${esc(altText)}" onerror="this.remove()">`;
+}
+
+function refreshPreviews(item) {
+  setPreview($('#prevPoster'), item.thumbnailUrl, initialLetter(item.title), 'פוסטר');
+  setPreview($('#prevBackdrop'), item.backdropUrl, 'רקע', 'רקע');
+}
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    const item = currentEditItem();
+    if (item) refreshPreviews(item);
+  }, 350);
+}
+
+function updateDrawerSub() {
+  const item = currentEditItem();
+  if (!item || !state.editing) return;
+  const { coll } = state.editing;
+  const isNew = !state.origMaps[coll].has(state.editing.id);
+  $('#dSub').innerHTML = `${COLL_INFO[coll].one} · מזהה ${esc(item.id)}${isNew ? ' · <span class="new-tag">חדש - טרם נשמר</span>' : ''}`;
+}
+
+function updateDrawerHints(item, coll) {
+  const isSeries = coll === 'series';
+  // Title / header
+  $('#dTitle').textContent = item.title || 'ללא כותרת';
+  // Issues box
+  const issues = itemIssues(item, coll);
+  const box = $('#dIssues');
+  if (box) {
+    box.hidden = issues.length === 0;
+    if (issues.length) box.innerHTML = `${issues.map((issue) => `<span class="line">⚠ ${esc(issue)}</span>`).join('')}<span class="line" style="color:var(--faint);font-weight:500">שינויים עם שגיאות כאלה לא יישמרו לקבצים.</span>`;
+  }
+  // Year
+  const yearEl = $('#fYear');
+  if (yearEl) yearEl.classList.toggle('invalid', yearInvalid(item));
+  // Duration
+  if (!isSeries) {
+    const durEl = $('#fDuration');
+    const hint = $('#hDuration');
+    const value = String(item.duration || '').trim();
+    if (durEl) durEl.classList.toggle('invalid', !!value && !validDuration(value));
+    if (hint) {
+      if (!value) { hint.className = 'field-hint'; hint.textContent = 'המשך ריק. אפשר לקרוא את האורך האמיתי מקובץ הווידאו ב-Drive בלחיצה על "מ-Drive".'; }
+      else if (validDuration(value)) { hint.className = 'field-hint ok'; hint.textContent = '✓ משך תקין.'; }
+      else { hint.className = 'field-hint bad'; hint.textContent = 'פורמט לא תקין - צריך H:MM:SS (למשל 1:42:05) או MM:SS.'; }
+    }
+  }
+  // Drive
+  const driveEl = $('#fDrive');
+  const driveHint = $('#hDrive');
+  const driveLink = String(item.driveLink || '').trim();
+  const fileId = extractDriveId(driveLink);
+  if (driveHint) {
+    if (!driveLink) { driveHint.className = 'field-hint'; driveHint.textContent = 'אין קישור Drive עדיין.'; }
+    else if (fileId) { driveHint.className = 'field-hint ok'; driveHint.textContent = `✓ מזהה קובץ: ${fileId}`; }
+    else { driveHint.className = 'field-hint warn'; driveHint.textContent = 'לא זוהה מזהה קובץ בקישור - הדבק קישור שיתוף של Google Drive או מזהה קובץ בלבד.'; }
+  }
+  if (driveEl) driveEl.classList.toggle('invalid', !!driveLink && !fileId);
+  const openDrive = $('#fOpenDrive');
+  if (openDrive) {
+    if (driveLink && /^https?:\/\//i.test(driveLink)) { openDrive.href = driveLink; openDrive.style.opacity = '1'; openDrive.style.pointerEvents = 'auto'; }
+    else { openDrive.removeAttribute('href'); openDrive.style.opacity = '.4'; openDrive.style.pointerEvents = 'none'; }
+  }
+  const openLink = (sel, value) => {
+    const el = $(sel);
+    if (!el) return;
+    const v = String(value || '').trim();
+    if (v && /^https?:\/\//i.test(v)) { el.href = v; el.style.opacity = '1'; el.style.pointerEvents = 'auto'; }
+    else { el.removeAttribute('href'); el.style.opacity = '.4'; el.style.pointerEvents = 'none'; }
+  };
+  openLink('#fOpenThumb', item.thumbnailUrl);
+  openLink('#fOpenBackdrop', item.backdropUrl);
+  // Subtitle file link
+  const subUrlField = $('#subUrlField');
+  if (subUrlField) subUrlField.hidden = subtitleStatusOf(item) !== 'external';
+  const subHint = $('#hSubUrl');
+  if (subHint) {
+    const subUrl = String(item.subtitleUrl || '').trim();
+    if (subtitleStatusOf(item) !== 'external') {
+      subHint.className = 'field-hint';
+      subHint.textContent = '';
+    } else if (!subUrl) {
+      subHint.className = 'field-hint warn';
+      subHint.textContent = 'חסר קישור לקובץ הכתוביות. אפשר להדביק קישור Drive או מזהה קובץ בלבד.';
+    } else if (subtitleUrlLooksValid(subUrl)) {
+      subHint.className = 'field-hint ok';
+      subHint.textContent = '✓ קישור כתוביות תקין.';
+    } else {
+      subHint.className = 'field-hint bad';
+      subHint.textContent = 'הערך לא נראה כמו קישור Drive או מזהה קובץ.';
+    }
+  }
+  openLink('#fOpenSub', item.subtitleUrl);
+  // Description counter
+  const count = $('#hDescCount');
+  if (count) {
+    const len = String(item.description || '').trim().length;
+    count.textContent = len ? `${len} תווים` : 'ריק';
+    count.style.color = len ? 'var(--green)' : 'var(--faint)';
+  }
+  // Extra fields hint
+  const extra = $('#hExtra');
+  if (extra) {
+    const standard = new Set(['id', 'title', 'driveLink', 'thumbnailUrl', 'backdropUrl', 'description', 'duration', 'category', 'year', 'featured', 'subtitleStatus', 'subtitleUrl', 'versions']);
+    const others = Object.keys(item).filter((k) => !standard.has(k));
+    extra.textContent = others.length ? `שדות נוספים נשמרים כמו שהם: ${others.join(', ')}` : '';
+  }
+}
+
+function versionRowHtml(v, i) {
+  const status = String(v.subtitleStatus || '');
+  return `<div class="version-card" data-vi="${i}">
+    <div class="version-head">
+      <input data-vf="label" list="versionLabelSuggestions" value="${esc(v.label || '')}" placeholder="שם הגרסה (מדובב / מתורגם…)" aria-label="שם גרסה">
+      <button type="button" class="mini-btn danger" data-vremove="${i}" title="הסר גרסה זו">מחק</button>
+    </div>
+    <input data-vf="driveLink" dir="ltr" style="text-align:left" value="${esc(v.driveLink || '')}" placeholder="קישור Drive לקובץ הגרסה" aria-label="קישור גרסה">
+    <div class="version-grid">
+      <input data-vf="duration" dir="ltr" style="text-align:left" value="${esc(v.duration || '')}" placeholder="משך H:MM:SS" aria-label="משך גרסה">
+      <select data-vf="subtitleStatus" aria-label="כתוביות בגרסה">
+        <option value=""${status === '' ? ' selected' : ''}>כתוביות: לא צוין</option>
+        <option value="embedded"${status === 'embedded' ? ' selected' : ''}>מובנות / מתורגם</option>
+        <option value="external"${status === 'external' ? ' selected' : ''}>קובץ חיצוני</option>
+        <option value="none"${status === 'none' ? ' selected' : ''}>ללא / מדובב</option>
+      </select>
+    </div>
+    <input data-vf="subtitleUrl" dir="ltr" style="text-align:left" value="${esc(v.subtitleUrl || '')}" placeholder="קישור .srt/.vtt לגרסה (אם יש)" aria-label="קישור כתוביות לגרסה">
+  </div>`;
+}
+
+function renderVersions(item) {
+  const box = $('#versionsList');
+  if (!box) return;
+  const list = Array.isArray(item.versions) ? item.versions : [];
+  box.innerHTML = list.length
+    ? list.map((v, i) => versionRowHtml(v, i)).join('')
+    : '<div class="versions-empty">אין גרסאות נוספות — הסרט הראשי למעלה הוא המקור היחיד.</div>';
+}
+
+function renderDrawer(item, coll) {
+  updateDrawerSub();
+  $('#dBody').innerHTML = drawerFormHtml(item, coll);
+  const cats = categoriesOf(coll).map(([name]) => name);
+  $('#catSuggestions').innerHTML = cats.map((c) => `<option value="${esc(c)}"></option>`).join('');
+  bindDrawer(item, coll);
+  updateDrawerHints(item, coll);
+  refreshPreviews(item);
+  renderVersions(item);
+}
+
+function bindDrawer(item, coll) {
+  const on = (sel, event, fn) => { const el = $(sel); if (el) el.addEventListener(event, fn); };
+  on('#fTitle', 'input', (e) => { item.title = e.target.value; scheduleDirty(); updateDrawerHints(item, coll); });
+  on('#fYear', 'input', (e) => {
+    const raw = e.target.value.trim();
+    if (raw === '') item.year = null;
+    else { const n = Number(raw); item.year = Number.isFinite(n) ? n : raw; }
+    scheduleDirty(); updateDrawerHints(item, coll);
+  });
+  on('#fCategory', 'input', (e) => { item.category = e.target.value; scheduleDirty(); });
+  on('#fDuration', 'input', (e) => { item.duration = e.target.value.trim(); scheduleDirty(); updateDrawerHints(item, coll); });
+  on('#fDrive', 'input', (e) => { item.driveLink = e.target.value; scheduleDirty(); updateDrawerHints(item, coll); });
+  on('#fDrive', 'blur', (e) => {
+    const normalized = normalizeDriveLink(e.target.value);
+    if (normalized !== e.target.value) {
+      item.driveLink = normalized; e.target.value = normalized; scheduleDirty(); updateDrawerHints(item, coll);
+    }
+  });
+  on('#fThumb', 'input', (e) => { item.thumbnailUrl = e.target.value.trim(); scheduleDirty(); updateDrawerHints(item, coll); schedulePreview(); });
+  on('#fBackdrop', 'input', (e) => { item.backdropUrl = e.target.value.trim(); scheduleDirty(); updateDrawerHints(item, coll); schedulePreview(); });
+  on('#fDesc', 'input', (e) => { item.description = e.target.value; scheduleDirty(); updateDrawerHints(item, coll); });
+  on('#fFeatured', 'change', (e) => {
+    if (e.target.checked) item.featured = true; else delete item.featured;
+    scheduleDirty();
+  });
+  on('#fSubStatus', 'change', (e) => {
+    const value = e.target.value;
+    if (value) item.subtitleStatus = value; else delete item.subtitleStatus;
+    const urlField = $('#subUrlField');
+    if (urlField) urlField.hidden = value !== 'external';
+    scheduleDirty();
+    updateDrawerHints(item, coll);
+  });
+  on('#fSubUrl', 'input', (e) => {
+    item.subtitleUrl = e.target.value.trim();
+    scheduleDirty();
+    updateDrawerHints(item, coll);
+  });
+  on('#fClearSub', 'click', () => {
+    item.subtitleUrl = '';
+    const el = $('#fSubUrl');
+    if (el) el.value = '';
+    scheduleDirty();
+    updateDrawerHints(item, coll);
+    toast('קישור קובץ הכתוביות הוסר — שמור כדי לשמור את השינוי.', 'info', 3200);
+  });
+  on('#btnAddVersion', 'click', () => {
+    if (!Array.isArray(item.versions)) item.versions = [];
+    item.versions.push({ label: 'גרסה נוספת', driveLink: '' });
+    renderVersions(item);
+    scheduleDirty();
+  });
+  const versionsBox = $('#versionsList');
+  if (versionsBox) {
+    versionsBox.addEventListener('input', (e) => {
+      const fieldEl = e.target.closest('[data-vf]');
+      if (!fieldEl) return;
+      const card = fieldEl.closest('[data-vi]');
+      const version = item.versions?.[Number(card?.dataset.vi)];
+      if (!version) return;
+      version[fieldEl.dataset.vf] = fieldEl.value;
+      scheduleDirty();
+    });
+    versionsBox.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('[data-vremove]');
+      if (!removeBtn) return;
+      const index = Number(removeBtn.dataset.vremove);
+      if (!Array.isArray(item.versions) || !item.versions[index]) return;
+      item.versions.splice(index, 1);
+      renderVersions(item);
+      scheduleDirty();
+    });
+  }
+  on('#btnClearSeriesDuration', 'click', () => {
+    item.duration = '';
+    refreshDirtyNow();
+    renderDrawer(item, coll);
+    updateAfterDataChange();
+    renderStats();
+  });
+  on('#fProbe', 'click', async (e) => {
+    const btn = e.currentTarget;
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = '⏳ בודק…';
+    const result = await probeItem(item);
+    btn.disabled = false;
+    btn.textContent = oldText;
+    if (result.ok) {
+      const durEl = $('#fDuration');
+      if (durEl) durEl.value = item.duration;
+      updateDrawerHints(item, coll);
+      scheduleDirty();
+      toast(`נמצא משך: ${item.duration}`, 'success');
+    } else {
+      toast(`לא הצלחתי לקרוא משך: ${result.error}`, 'error', 5600);
+    }
+  });
+}
+
+function openDrawer(coll, id) {
+  const item = state[coll].find((it) => String(it.id) === String(id));
+  if (!item) return;
+  state.editing = { coll, id: String(id) };
+  renderDrawer(item, coll);
+  const drawer = $('#drawer');
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  $('#overlay').classList.add('show');
+  document.body.classList.add('no-scroll');
+  requestAnimationFrame(() => {
+    const title = $('#fTitle');
+    if (title) title.focus({ preventScroll: true });
+  });
+}
+
+function closeDrawer(silent) {
+  if (!state.editing) return;
+  state.editing = null;
+  const drawer = $('#drawer');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
+  $('#overlay').classList.remove('show');
+  document.body.classList.remove('no-scroll');
+  if (!silent) {
+    refreshDirtyNow();
+    updateAfterDataChange();
+    renderStats();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Item operations
+// ---------------------------------------------------------------------------
+function addItem() {
+  const coll = state.tab;
+  const id = nextId();
+  let cat = currentCategory();
+  if (!cat || cat === 'all') {
+    if (coll === 'series') cat = categoriesOf('series')[0]?.[0] || '';
+    else cat = 'מבחר';
+  }
+  const item = {
+    id,
+    title: '',
+    driveLink: '',
+    thumbnailUrl: '',
+    backdropUrl: '',
+    description: '',
+    duration: '',
+    category: cat,
+    year: new Date().getFullYear(),
+  };
+  state[coll].unshift(item);
+  state.filter = 'all';
+  state.sort = 'default';
+  state.search = '';
+  $('#search').value = '';
+  state.page[coll] = 1;
+  refreshDirtyNow();
+  updateAfterDataChange();
+  renderStats();
+  openDrawer(coll, id);
+}
+
+function duplicateItem(coll, id) {
+  const idx = state[coll].findIndex((it) => String(it.id) === String(id));
+  if (idx < 0) return;
+  const src = state[coll][idx];
+  const copy = clone(src);
+  copy.id = nextId();
+  const baseTitle = String(src.title || 'ללא כותרת').replace(/\s*\(עותק(\s*\d+)?\)\s*$/, '');
+  copy.title = `${baseTitle} (עותק)`;
+  state[coll].splice(idx + 1, 0, copy);
+  refreshDirtyNow();
+  updateAfterDataChange();
+  renderStats();
+  if (state.editing) {
+    state.editing = { coll, id: String(copy.id) };
+    renderDrawer(copy, coll);
+  } else {
+    openDrawer(coll, copy.id);
+  }
+  toast(`נוצר עותק עם מזהה ${copy.id} - יישמר בשמירה הבאה.`, 'info');
+}
+
+async function deleteItem(coll, id) {
+  const key = String(id);
+  const idx = state[coll].findIndex((it) => String(it.id) === key);
+  if (idx < 0) return;
+  const item = state[coll][idx];
+  const isNew = !state.origMaps[coll].has(key);
+  if (!isNew) {
+    const ok = await confirmDialog({
+      title: 'למחוק פריט?',
+      body: `למחוק את "${item.title || 'ללא כותרת'}" (מזהה ${key})? המחיקה תיכנס לקבצים רק אחרי שמירה, ואפשר לבטל אותה מחלון השינויים לפני כן.`,
+      confirmText: 'מחק',
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  if (state.editing && state.editing.coll === coll && state.editing.id === key) closeDrawer(true);
+  state[coll].splice(idx, 1);
+  refreshDirtyNow();
+  updateAfterDataChange();
+  renderStats();
+  toast(isNew ? 'הפריט החדש הוסר.' : `"${item.title || 'ללא כותרת'}" סומן למחיקה - יימחק מהקבצים בשמירה.`, 'info');
+}
+
+function revertItem(coll, id) {
+  const key = String(id);
+  const idx = state[coll].findIndex((it) => String(it.id) === key);
+  const orig = state.origMaps[coll].get(key);
+  if (state.editing && state.editing.coll === coll && state.editing.id === key) closeDrawer(true);
+  if (!orig) {
+    if (idx >= 0) state[coll].splice(idx, 1);
+  } else if (idx >= 0) {
+    state[coll][idx] = clone(orig);
+  } else {
+    state[coll].unshift(clone(orig));
+  }
+  refreshDirtyNow();
+  updateAfterDataChange();
+  renderStats();
+}
+
+function revertAllChanges() {
+  state.movies = clone(state.original.movies);
+  state.series = clone(state.original.series);
+  state.changes = { total: 0, list: [] };
+  closeDialog('dlgChanges');
+  closeDrawer(true);
+  updateDirtyUI();
+  updateAfterDataChange();
+  renderStats();
+  toast('כל השינויים בוטלו - חזרנו למצב השמור.', 'info');
+}
+
+// ---------------------------------------------------------------------------
+// Changes dialog
+// ---------------------------------------------------------------------------
+function renderChangesList() {
+  const list = state.changes.list;
+  const box = $('#changesList');
+  if (!list.length) { closeDialog('dlgChanges'); return; }
+  const added = list.filter((x) => x.type === 'added').length;
+  const removed = list.filter((x) => x.type === 'removed').length;
+  const changed = list.filter((x) => x.type === 'changed').length;
+  $('#changesIntro').innerHTML = `${list.length} פריטים שונים מהקבצים השמורים: <strong style="color:var(--green)">${added} חדשים</strong> · <strong style="color:var(--amber)">${changed} נערכו</strong> · <strong style="color:#ff8f8f">${removed} נמחקו</strong>. השינויים ייכתבו לקבצים רק בלחיצה על "שמור".`;
+  box.innerHTML = list.map((ch) => {
+    const icon = ch.type === 'added' ? '+' : ch.type === 'removed' ? '−' : '~';
+    const fields = ch.fields.map((f) => FIELD_LABELS[f] || f).join(', ');
+    const detail = ch.type === 'added' ? 'פריט חדש' : ch.type === 'removed' ? 'נמחק' : `שדות: ${fields}`;
+    return `<div class="change-row">
+      <span class="ic ${ch.type}">${icon}</span>
+      <div class="txt">
+        <div class="ttl">${esc(ch.title)}</div>
+        <div class="flds">${COLL_INFO[ch.coll].one} · מזהה ${esc(ch.id)} · ${esc(detail)}</div>
+      </div>
+      <button class="btn small" data-revert-coll="${ch.coll}" data-revert-id="${esc(ch.id)}" title="החזר את הפריט הזה למצב השמור">↺ בטל</button>
+    </div>`;
+  }).join('');
+}
+
+function openChangesDialog() {
+  refreshDirtyNow();
+  if (!state.changes.total) { toast('אין שינויים - הכל שמור.', 'info'); return; }
+  renderChangesList();
+  $('#dlgChanges').showModal();
+}
+
+// ---------------------------------------------------------------------------
+// Event wiring
+// ---------------------------------------------------------------------------
+function bindEvents() {
+  // Tabs
+  $$('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    if (tab === state.tab) return;
+    state.tab = tab;
+    if (tab === 'series' && state.filter === 'noDuration') state.filter = 'all';
+    state.page[tab] = state.page[tab] || 1;
+    renderAll();
+  }));
+
+  // Search (debounced rendering, immediate state)
+  let searchTimer = null;
+  $('#search').addEventListener('input', (e) => {
+    const value = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.search = value;
+      state.page[state.tab] = 1;
+      renderStats();
+      renderList();
+      syncToolbar();
+    }, 130);
+  });
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && e.target.value) {
+      e.target.value = '';
+      e.target.dispatchEvent(new Event('input'));
+    }
+  });
+
+  // Toolbar selects
+  $('#filterSelect').addEventListener('change', (e) => {
+    state.filter = e.target.value;
+    state.page[state.tab] = 1;
+    renderStats(); renderList(); syncToolbar();
+  });
+  $('#categorySelect').addEventListener('change', (e) => {
+    state.catMovies = e.target.value;
+    state.page.movies = 1;
+    renderStats(); renderList(); syncToolbar();
+  });
+  $('#sortSelect').addEventListener('change', (e) => {
+    state.sort = e.target.value;
+    state.page[state.tab] = 1;
+    renderList(); syncToolbar();
+  });
+
+  // View toggle
+  $$('.view-toggle button').forEach((btn) => btn.addEventListener('click', () => {
+    state.view = btn.dataset.view;
+    localStorage.setItem('ce.view', state.view);
+    state.page[state.tab] = 1;
+    syncToolbar(); renderStats(); renderList();
+  }));
+
+  // Header buttons
+  $('#btnSave').addEventListener('click', saveCatalog);
+  $('#btnReload').addEventListener('click', async () => {
+    refreshDirtyNow();
+    if (state.changes.total > 0) {
+      const ok = await confirmDialog({
+        title: 'לטעון מחדש מהקבצים?',
+        body: `יש ${state.changes.total} שינויים שלא נשמרו. טעינה מחדש תזרוק אותם ותציג את התוכן השמור בקבצים.`,
+        confirmText: 'טען מחדש',
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    closeDrawer(true);
+    await loadCatalog();
+    toast('הקטלוג נטען מחדש מהקבצים.', 'success');
+  });
+  $('#btnBackups').addEventListener('click', openBackups);
+  $('#btnAdd').addEventListener('click', addItem);
+  $('#btnProbe').addEventListener('click', probeMissing);
+  $('#btnBulkSub').addEventListener('click', openSubBulkDialog);
+  $('#dlgSubBulk').addEventListener('click', (e) => {
+    const choice = e.target.closest('[data-sub-bulk]');
+    if (choice) applySubBulk(choice.dataset.subBulk);
+  });
+  $('#dirtyPill').addEventListener('click', () => { if (state.changes.total > 0) openChangesDialog(); });
+
+  // Stats chips
+  $('#statsbar').addEventListener('click', (e) => {
+    const chip = e.target.closest('.stat-chip[data-filter]');
+    if (!chip) return;
+    const key = chip.dataset.filter;
+    state.filter = key === 'all' ? 'all' : (state.filter === key ? 'all' : key);
+    state.page[state.tab] = 1;
+    syncToolbar(); renderStats(); renderList();
+  });
+
+  // Series category pane
+  $('#catPane').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-item[data-cat]');
+    if (!btn) return;
+    state.catSeries = btn.dataset.cat;
+    state.page.series = 1;
+    renderCatPane(); syncToolbar(); renderStats(); renderList();
+  });
+
+  // Content (cards / table / empty state)
+  const content = $('#content');
+  content.addEventListener('click', (e) => {
+    if (e.target.closest('#btnClearFilters')) {
+      state.search = ''; state.filter = 'all'; state.sort = 'default';
+      $('#search').value = '';
+      state.page[state.tab] = 1;
+      syncToolbar(); renderStats(); renderList();
+      return;
+    }
+    const actionEl = e.target.closest('[data-action]');
+    if (actionEl) {
+      e.stopPropagation();
+      const holder = actionEl.closest('[data-id]');
+      if (!holder) return;
+      const id = holder.dataset.id;
+      const coll = state.tab;
+      if (actionEl.dataset.action === 'edit') openDrawer(coll, id);
+      else if (actionEl.dataset.action === 'duplicate') duplicateItem(coll, id);
+      else if (actionEl.dataset.action === 'delete') deleteItem(coll, id);
+      return;
+    }
+    const holder = e.target.closest('.card[data-id], tr[data-id]');
+    if (holder) openDrawer(state.tab, holder.dataset.id);
+  });
+  content.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const holder = e.target.closest('.card[data-id], tr[data-id]');
+    if (!holder || e.target !== holder) return;
+    e.preventDefault();
+    openDrawer(state.tab, holder.dataset.id);
+  });
+
+  // Pager
+  $('#pager').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-page]');
+    if (btn && !btn.disabled) goToPage(Number(btn.dataset.page));
+  });
+  $('#pager').addEventListener('change', (e) => {
+    if (e.target.id === 'pageInput') goToPage(Math.max(1, Number(e.target.value) || 1));
+  });
+  $('#pager').addEventListener('keydown', (e) => {
+    if (e.target.id === 'pageInput' && e.key === 'Enter') {
+      e.preventDefault();
+      goToPage(Math.max(1, Number(e.target.value) || 1));
+    }
+  });
+
+  // Drawer + overlay
+  $('#overlay').addEventListener('click', () => closeDrawer());
+  $('#dClose').addEventListener('click', () => closeDrawer());
+  $('#dDone').addEventListener('click', () => closeDrawer());
+  $('#dDelete').addEventListener('click', () => { if (state.editing) deleteItem(state.editing.coll, state.editing.id); });
+  $('#dDuplicate').addEventListener('click', () => { if (state.editing) duplicateItem(state.editing.coll, state.editing.id); });
+  $('#dRevert').addEventListener('click', () => {
+    if (!state.editing) return;
+    const { coll, id } = state.editing;
+    revertItem(coll, id);
+    toast('הפריט הוחזר למצב השמור.', 'info');
+  });
+
+  // Generic dialog close buttons
+  document.addEventListener('click', (e) => {
+    const closeBtn = e.target.closest('[data-close-dialog]');
+    if (closeBtn) closeDialog(closeBtn.dataset.closeDialog);
+  });
+
+  // Changes dialog
+  $('#changesList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-revert-coll]');
+    if (!btn) return;
+    revertItem(btn.dataset.revertColl, btn.dataset.revertId);
+    renderChangesList();
+    if (state.changes.total === 0) toast('כל השינויים בוטלו - חזרנו למצב השמור.', 'info');
+  });
+  $('#btnRevertAll').addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: 'לבטל את כל השינויים?',
+      body: `כל ${state.changes.total} השינויים שלא נשמרו יבוטלו, והעורך יחזור למה ששמור בקבצים.`,
+      confirmText: 'בטל הכל',
+      danger: true,
+    });
+    if (ok) revertAllChanges();
+  });
+  $('#btnSaveFromChanges').addEventListener('click', () => saveCatalog());
+
+  // Backups dialog
+  $('#backupsList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-restore]');
+    if (btn) restoreBackup(btn.dataset.restore);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && (e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      saveCatalog();
+      return;
+    }
+    if (e.key === 'Escape') {
+      const anyOpenDialog = $$('dialog[open]').length > 0;
+      if (!anyOpenDialog && state.editing) { e.preventDefault(); closeDrawer(); }
+      return;
+    }
+    if (e.key === '/' && !mod) {
+      const target = e.target;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+      if (typing || state.editing || $$('dialog[open]').length > 0) return;
+      e.preventDefault();
+      $('#search').focus();
+    }
+  });
+
+  // Warn before leaving with unsaved changes
+  window.addEventListener('beforeunload', (e) => {
+    if (state.changes.total > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Init
+// ---------------------------------------------------------------------------
+bindEvents();
+loadCatalog();
+
+</script>
+</body>
+</html>

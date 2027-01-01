@@ -4,13 +4,18 @@ import 'package:flutter/services.dart';
 
 import '../models/video_item.dart';
 
-/// Loads and queries the local catalog stored in `content/videos.json`.
+/// Loads and queries the local catalog stored in `content/movies.json` and
+/// `content/series.json`.
 ///
 /// The catalog is loaded once and then cached for the lifetime of the app.
 class VideoCatalog {
   VideoCatalog._();
 
-  static const String _catalogAsset = 'content/videos.json';
+  /// The two halves of the catalog: standalone films first, then episodes.
+  static const List<String> _catalogAssets = <String>[
+    'content/movies.json',
+    'content/series.json',
+  ];
 
   static List<VideoItem> _cachedVideos = const <VideoItem>[];
   static bool _isLoaded = false;
@@ -19,31 +24,35 @@ class VideoCatalog {
       <String, List<VideoItem>>{};
   static final Map<String, VideoItem> _videosById = <String, VideoItem>{};
 
-  /// Loads the catalog from the bundled JSON file.
+  /// Loads the catalog from the bundled JSON files.
   ///
-  /// Throws a [FormatException] when the file cannot be read or parsed so the
+  /// Throws a [FormatException] when a file cannot be read or parsed so the
   /// UI can show a meaningful error instead of an empty library.
   static Future<List<VideoItem>> loadVideos({bool forceReload = false}) async {
     if (_isLoaded && !forceReload) {
       return _cachedVideos;
     }
 
-    final String rawJson;
-    try {
-      rawJson = await rootBundle.loadString(_catalogAsset);
-    } catch (error) {
-      throw FormatException('לא ניתן לקרוא את קובץ הקטלוג: $error');
-    }
+    final decoded = <Object?>[];
+    for (final asset in _catalogAssets) {
+      final String rawJson;
+      try {
+        rawJson = await rootBundle.loadString(asset);
+      } catch (error) {
+        throw FormatException('לא ניתן לקרוא את קובץ הקטלוג: $error');
+      }
 
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(rawJson);
-    } catch (error) {
-      throw FormatException('קובץ הקטלוג אינו בפורמט JSON תקין: $error');
-    }
+      final Object? part;
+      try {
+        part = jsonDecode(rawJson);
+      } catch (error) {
+        throw FormatException('קובץ הקטלוג אינו בפורמט JSON תקין: $error');
+      }
 
-    if (decoded is! List) {
-      throw const FormatException('קובץ הקטלוג חייב להכיל רשימת סרטונים.');
+      if (part is! List) {
+        throw const FormatException('קובץ הקטלוג חייב להכיל רשימת סרטונים.');
+      }
+      decoded.addAll(part);
     }
 
     final videos = decoded

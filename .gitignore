@@ -28,3 +28,11 @@ android/app/google-services.json
 # Python leftovers
 __pycache__/
 *.pyc
+# Split catalog copies: they hold the Drive links too.
+content/movies.json
+content/series.json
+
+# Catalog editor (local HTML tool): backups and private recovery data contain Drive links.
+catalog-editor/backups/
+catalog-editor/private/
+catalog-editor/node_modules/

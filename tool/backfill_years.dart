@@ -8,12 +8,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'catalog_files.dart';
+
 void main(List<String> args) {
   final apply = args.contains('--apply');
-  final items =
-      (jsonDecode(File('content/videos.json').readAsStringSync())
-              as List<dynamic>)
-          .cast<Map<String, dynamic>>();
+  final items = readCatalog();
   final cache =
       jsonDecode(File('tool/synopsis_cache.json').readAsStringSync())
           as Map<String, dynamic>;
@@ -40,9 +39,7 @@ void main(List<String> args) {
     stdout.writeln('  $year: ${byYear[year]}  (${sampleByYear[year]})');
   }
   if (apply) {
-    File(
-      'content/videos.json',
-    ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(items));
+    writeCatalog(items);
     stdout.writeln('written ${items.length} entries');
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import '../models/video_item.dart';
 import '../services/link_service.dart';
 import '../services/gdplayer_service.dart';
 import '../services/library_controller.dart';
@@ -19,6 +20,7 @@ class PlayerScreen extends StatefulWidget {
     this.driveUrl,
     this.title = '',
     this.videoId = '',
+    this.versions = const <VideoVersion>[],
   }) : assert(
          previewUrl != null || driveUrl != null,
          'Provide a direct previewUrl or a Drive link to resolve.',
@@ -34,6 +36,10 @@ class PlayerScreen extends StatefulWidget {
 
   /// Catalog id, used to remember the chosen subtitle track and offset.
   final String videoId;
+
+  /// Alternative cuts/audio versions of the same film. Shown as switchable
+  /// video sources in the subtitle/source sheet.
+  final List<VideoVersion> versions;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -701,10 +707,37 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final driveUrl = widget.driveUrl;
     if (driveUrl == null) return;
 
-    final tracks = await SubtitleService.tracksFor(
+    final manifestTracks = await SubtitleService.tracksFor(
       driveUrl,
       videoId: widget.videoId,
     );
+
+    // Catalog-declared alternative versions (dubbed/subtitled copies) become
+    // switchable video sources in the same sheet.
+    final versionTracks = widget.versions
+        .where((v) => v.driveLink.trim().isNotEmpty)
+        .map(
+          (v) => SubtitleTrack(
+            language: 'he',
+            label: 'גרסה: ${v.label}',
+            url: v.driveLink.trim(),
+            kind: 'video',
+            subtitleUrl: v.subtitleUrl.trim(),
+          ),
+        );
+
+    final seenUrls = <String>{};
+    final merged = <SubtitleTrack>[
+      ...manifestTracks,
+      ...versionTracks,
+    ].where((t) => seenUrls.add(t.url)).toList(growable: false);
+
+    // Alternative video sources (versions) on top, subtitle files below.
+    final tracks = <SubtitleTrack>[
+      ...merged.where((t) => t.isVideoSource),
+      ...merged.where((t) => !t.isVideoSource),
+    ];
+
     if (!mounted) return;
     setState(() => _subtitleTracks = tracks);
 
@@ -1322,7 +1355,7 @@ class _SubtitleSheetState extends State<_SubtitleSheet> {
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Text(
-                'כתוביות',
+                'כתוביות וגרסאות',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -1359,7 +1392,7 @@ class _SubtitleSheetState extends State<_SubtitleSheet> {
                 title: Text(track.label),
                 subtitle: Text(
                   track.isVideoSource
-                      ? 'גרסה עם כתוביות מובנות · ממשיך מאותה נקודה'
+                      ? 'מקור וידאו חלופי · ממשיך מאותה נקודה'
                       : track.language.toUpperCase(),
                   style: AppTypography.meta,
                 ),

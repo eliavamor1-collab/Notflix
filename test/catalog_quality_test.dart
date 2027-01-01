@@ -1,20 +1,15 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
+
+import 'catalog_source.dart';
 
 /// Guards the catalog against the junk that used to leak into the UI:
 /// release tags, uploader names, duplicate episodes and half-parsed titles.
 void main() {
   // The real catalog holds private Drive links and is not in the repository;
   // a clone only has the small example, so these checks are skipped there.
-  final catalogFile = File('content/videos.json');
-  final items = catalogFile.existsSync()
-      ? (jsonDecode(catalogFile.readAsStringSync()) as List<dynamic>)
-            .cast<Map<String, dynamic>>()
-      : <Map<String, dynamic>>[];
+  final items = readCatalog();
   final skip = items.length < 340
-      ? 'content/videos.json is the example catalog'
+      ? 'content/movies.json + content/series.json are the example catalog'
       : false;
 
   String seriesOf(String title) {

@@ -1,8 +1,9 @@
-// Rewrites one catalog entry's Drive link, keeping the file clean UTF-8.
+// Rewrites one catalog entry's Drive link, keeping the files clean UTF-8.
 //
 // Run with: dart run tool/set_drive_link.dart "<title>" "<url>"
-import 'dart:convert';
 import 'dart:io';
+
+import 'catalog_files.dart';
 
 void main(List<String> args) {
   if (args.length < 2) {
@@ -12,10 +13,7 @@ void main(List<String> args) {
   }
   final title = args[0];
   final url = args[1];
-  final file = File('content/videos.json');
-  final items =
-      (jsonDecode(file.readAsStringSync()) as List<dynamic>)
-          .cast<Map<String, dynamic>>();
+  final items = readCatalog();
 
   var changed = 0;
   for (final item in items) {
@@ -25,5 +23,5 @@ void main(List<String> args) {
   }
   stdout.writeln('updated $changed entries for "$title"');
   if (changed == 0) return;
-  file.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(items));
+  writeCatalog(items);
 }

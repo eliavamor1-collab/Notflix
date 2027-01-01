@@ -1,28 +1,21 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notflix_drive/services/link_service.dart';
 
+import 'catalog_source.dart';
+
 void main() {
-  final catalogFile = File('content/videos.json');
-  final catalogItems = catalogFile.existsSync()
-      ? (jsonDecode(catalogFile.readAsStringSync()) as List<dynamic>)
-      : const <dynamic>[];
+  final catalogItems = readCatalog();
 
   test(
     'the bundled catalog is complete and uses streamed artwork only',
     () {
-      final file = File('content/videos.json');
       expect(
-        file.existsSync(),
-        isTrue,
-        reason: 'content/videos.json is missing',
+        catalogItems,
+        isNotEmpty,
+        reason: 'content/movies.json and content/series.json are missing',
       );
 
-      final Object? decoded = jsonDecode(file.readAsStringSync());
-      expect(decoded, isA<List<Object?>>());
-      final items = (decoded as List<Object?>).cast<Map<String, dynamic>>();
+      final items = catalogItems;
 
       expect(items.length, greaterThanOrEqualTo(340));
 

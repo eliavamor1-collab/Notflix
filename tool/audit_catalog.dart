@@ -2,13 +2,13 @@
 // leftover junk in titles and descriptions.
 //
 // dart run tool/audit_catalog.dart [path]
-import 'dart:convert';
 import 'dart:io';
 
+import 'catalog_files.dart';
+
 void main(List<String> args) {
-  final path = args.isNotEmpty ? args.first : 'content/videos.json';
-  final items = (jsonDecode(File(path).readAsStringSync()) as List<dynamic>)
-      .cast<Map<String, dynamic>>();
+  final path = args.isNotEmpty ? args.first : null;
+  final items = readCatalog(path: path);
   final out = StringBuffer();
   out.writeln('entries: ${items.length}');
 

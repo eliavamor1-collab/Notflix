@@ -3,10 +3,12 @@
 //
 // Run with: dart run tool/clean_catalog.dart [--apply] [--fetch]
 //
-//   --apply  writes content/videos.json (default is a dry run + report)
+//   --apply  writes content/movies.json + content/series.json (default is a dry run + report)
 //   --fetch  refreshes the Wikipedia synopsis cache (network)
 import 'dart:convert';
 import 'dart:io';
+
+import 'catalog_files.dart';
 
 const List<String> _tailJunk = <String>[
   r'''הועלה.*$''',
@@ -387,15 +389,12 @@ class _Entry {
 void main(List<String> args) async {
   final apply = args.contains('--apply');
   final fetch = args.contains('--fetch');
-  final catalogFile = File('content/videos.json');
   final report = StringBuffer();
 
-  final decoded = jsonDecode(catalogFile.readAsStringSync()) as List<dynamic>;
+  final decoded = readCatalog();
   final entries = <_Entry>[
     for (var i = 0; i < decoded.length; i++)
-      if (!_dropIds.contains(
-        (decoded[i] as Map<String, dynamic>)['id'].toString(),
-      ))
+      if (!_dropIds.contains(decoded[i]['id'].toString()))
         _Entry(Map<String, dynamic>.from(decoded[i] as Map), i),
   ];
   report.writeln('start: ${entries.length} entries');
@@ -587,7 +586,7 @@ void main(List<String> args) async {
   reportFile.writeAsStringSync(report.toString());
 
   if (apply) {
-    catalogFile.writeAsStringSync(buffer.toString());
+    writeCatalog(out);
     stdout.writeln('written ${out.length} entries');
   } else {
     File(
